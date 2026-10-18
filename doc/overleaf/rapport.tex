@@ -60,31 +60,39 @@
 
 \begin{abstract}
 \noindent
-\textbf{Puissance 4 RL} est une application mobile de Puissance 4 écrite en
-Flutter, avec un backend entièrement réalisé en Serverpod (Dart, PostgreSQL).
-Tous les adversaires artificiels sont des réseaux de neurones que j'ai
-entraînés moi-même par \textit{self-play}, à la manière d'AlphaZero. Le
-même réseau tourne sur le téléphone (TensorFlow Lite, sans réseau) et sur le
-serveur (réimplémentation en Dart pur), du niveau \og Très facile \fg{} à
-l'\og Expert \fg{}, qui calcule 800 simulations MCTS par coup.
+\textbf{Puissance 4 RL} est une application mobile de Puissance 4 qui veut
+offrir un adversaire à la hauteur de chaque joueur, même sans connexion.
+Pour cela, j'ai entraîné moi-même des réseaux de neurones par
+\textit{self-play}, à la manière d'AlphaZero. Ils jouent du niveau
+\og Très facile \fg{} jusqu'à l'\og Expert \fg{}, qui calcule 800
+simulations MCTS par coup. Le même réseau tourne à la fois sur le téléphone,
+avec TensorFlow Lite, et sur le serveur, grâce à une réimplémentation en
+Dart pur.
 
-L'application propose quatre façons de jouer, toutes rendues par un seul
-écran de jeu : \textbf{Normal} contre un bot sur l'appareil, jouable
-hors-ligne ; \textbf{Classé} contre un bot joué par le serveur, qui valide
-chaque coup et met à jour l'Elo ; \textbf{Multijoueur} en temps réel ; et
-\textbf{Face à face} à deux sur le même téléphone, proposé seulement quand le
-téléphone est posé à plat. Elle est \textit{context-aware} : l'accéléromètre
-détecte une secousse (arrêter ou relancer une partie, ajouter un ami en
-secouant les deux téléphones) et la position à plat ; la caméra sert à la
-photo de profil et à scanner le QR code d'un ami ; la connectivité pilote le
-mode hors-ligne et la synchronisation. Toute partie peut être rejouée, avec le
-meilleur coup calculé et expliqué par un LLM. Un assistant compose un tableau
-de bord de statistiques à partir d'une phrase, via un serveur MCP.
+Cette double exécution permet deux façons de jouer contre l'IA. En
+\textbf{Normal}, le bot joue sur l'appareil, ce qui rend le mode jouable
+hors-ligne. En \textbf{Classé}, c'est le serveur qui joue et qui valide
+chaque coup : le résultat ne peut pas être falsifié, et l'Elo est mis à jour
+en fin de partie. S'y ajoutent le \textbf{Multijoueur} en temps réel et le
+\textbf{Face à face}, à deux sur le même téléphone. Les quatre modes
+partagent un seul écran de jeu, et toute partie terminée peut être rejouée,
+avec le meilleur coup calculé puis expliqué par un LLM.
 
-L'application est disponible en français et en anglais, en thème clair ou
-sombre. Elle est couverte par 354 tests automatisés et 4 parcours d'UI de bout
-en bout (Maestro) joués sur un téléphone Android. Elle est déployée sur
-Serverpod Cloud et a été soumise au Serverpod Hackathon 2026.
+L'application est aussi \textit{context-aware}. Le Face à face n'apparaît
+que lorsque le téléphone est posé à plat, et une secousse relance une partie
+ou ajoute un ami quand deux téléphones sont secoués ensemble. La caméra sert
+à la photo de profil et au QR code d'un ami, tandis que la connectivité
+déclenche le mode hors-ligne puis la synchronisation au retour du réseau.
+Enfin, un assistant compose un tableau de bord de statistiques à partir
+d'une simple phrase, en interrogeant les données du joueur par un serveur
+MCP.
+
+Côté technique, l'application est écrite en Flutter et le backend
+entièrement en Serverpod (Dart, PostgreSQL). Elle est disponible en français
+et en anglais, en thème clair ou sombre. Sa qualité repose sur 354 tests
+automatisés et sur 4 parcours d'interface Maestro, dont 3 tournent dans la
+CI. Elle est déployée sur Serverpod Cloud et a été soumise au Serverpod
+Hackathon 2026.
 \end{abstract}
 
 \tableofcontents
