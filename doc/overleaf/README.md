@@ -7,9 +7,9 @@ le zip de ce dossier.
   principal, classe `report`).
 - `presentation.tex` : présentation de soutenance (Beamer, 16:9). Pour la
   compiler dans Overleaf : *Menu → Main document → presentation.tex*.
-- `cahier-des-charges.tex` : le cahier des charges d'origine. Son PDF
-  compilé, `cahier-des-charges.pdf`, est inclus en annexe du rapport : il doit
-  rester dans le projet.
+- `cahier-des-charges-court.tex` : le cahier des charges (version courte).
+  Son PDF compilé, `cahier-des-charges-court.pdf`, est inclus en annexe du
+  rapport : il doit rester dans le projet.
 - `figures/` : maquettes et captures de l'application.
 
 Compilateur : pdfLaTeX (celui par défaut d'Overleaf).
