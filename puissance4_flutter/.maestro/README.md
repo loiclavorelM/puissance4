@@ -36,6 +36,16 @@ avec le vrai serveur.
 Le flow 04 a besoin d'un compte email qui existe déjà sur le serveur de dev.
 Il ne tourne donc pas par défaut (tag `account`, exclu dans `config.yaml`).
 
+## Dans la CI
+
+Le job `e2e` de `.github/workflows/ci-cd.yml` joue les flows 01 à 03 sur
+chaque pull request et avant chaque mise en production. Il démarre
+PostgreSQL (conteneur de service) et le serveur en mode développement,
+construit l'APK `dev` avec `SERVER_URL=http://10.0.2.2:8080/` (l'hôte vu
+depuis l'émulateur), puis lance un émulateur Android (API 34) et
+`maestro test .maestro`. Le rapport JUnit, les captures des échecs et le log
+du serveur sont publiés dans l'artefact `maestro-results`.
+
 ## Écrire un flow
 
 - Les textes sont des regex `FR|EN`, comme `"Démarrer|Start"`. Un flow

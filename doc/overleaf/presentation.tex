@@ -351,10 +351,12 @@
       {\small + évaluations sur le vrai LLM, CI sur chaque PR}\\[6pt]
       \textbf{Évaluation heuristique} (Nielsen, 10 critères)
     \column{0.5\textwidth}
-      \textbf{Tests d'UI Maestro, sur un vrai téléphone}
+      \textbf{Tests d'UI Maestro : téléphone et CI}
       \begin{itemize}\small
         \item 4 parcours : invité, partie + abandon + historique, langue et
               thème, invité $\rightarrow$ compte existant
+        \item Dans la CI sur émulateur Android, avant chaque mise en
+              production
         \item \textbf{Ont trouvé un vrai bug d'UX} : retoucher le choix actuel
               ne fermait pas la feuille des Réglages --- corrigé
       \end{itemize}
@@ -406,7 +408,7 @@
                 tard
           \item Module de synchro expérimental (0.0.x)
           \item État en mémoire : une seule instance sans Redis
-          \item Maestro hors CI ; quelques fichiers trop longs
+          \item Maestro lent en CI ; quelques fichiers trop longs
         \end{itemize}
       \end{block}
   \end{columns}

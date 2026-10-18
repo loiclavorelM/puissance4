@@ -362,7 +362,7 @@ Tickets :
 - [x] T12.1.1 — Workflow GitHub Actions (analyze + test) — `owner:A`
 - [x] T12.1.2 — Build APK automatique (artifact sur chaque PR/merge sur main) — `owner:A` *(sur chaque mise en production, artefact + release GitHub)*
 - [x] T12.1.3 — (optionnel) Distribution Firebase App Distribution — `owner:A` *(remplacé par les releases GitHub : l'APK s'installe depuis le téléphone)*
-- [x] T12.1.4 — Tests d'UI/UX de bout en bout avec Maestro (`puissance4_flutter/.maestro/` : invité, partie Normal, langue et thème, invité → compte existant) — `owner:A` *(les 4 flows passent sur un téléphone Android ; hors CI : il faut un appareil et le serveur. Ils ont révélé une feuille de choix qui ne se fermait pas sur le choix actuel, corrigée)*
+- [x] T12.1.4 — Tests d'UI/UX de bout en bout avec Maestro (`puissance4_flutter/.maestro/` : invité, partie Normal, langue et thème, invité → compte existant) — `owner:A` *(les 4 flows passent sur un téléphone Android ; les flows 01 à 03 tournent dans la CI, job `e2e` sur émulateur avec un serveur de dev ; le 04 reste manuel, il lui faut un compte. Ils ont révélé une feuille de choix qui ne se fermait pas sur le choix actuel, corrigée)*
 
 ---
 

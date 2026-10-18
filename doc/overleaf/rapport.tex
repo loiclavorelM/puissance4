@@ -150,9 +150,9 @@ Nous voulions :
   \item[Capteurs] \texttt{sensors\_plus} (accéléromètre),
     \texttt{image\_picker} et \texttt{mobile\_scanner} (caméra),
     \texttt{connectivity\_plus} (réseau).
-  \item[Qualité] GitHub Actions (analyse, formatage, tests sur chaque
-    \textit{pull request}, build signé et déploiement depuis
-    \texttt{production}), \texttt{serverpod\_test}, \texttt{flutter\_test},
+  \item[Qualité] GitHub Actions (analyse, formatage, tests et parcours
+    Maestro sur chaque \textit{pull request}, build signé et déploiement
+    depuis \texttt{production}), \texttt{serverpod\_test}, \texttt{flutter\_test},
     et \textbf{Maestro} pour les parcours d'UI de bout en bout.
 \end{description}
 
@@ -446,6 +446,13 @@ fermait pas la feuille du bas, et le joueur restait bloqué dessus. Les tests
 de widgets ne l'avaient pas vu, car ils choisissaient toujours une autre
 valeur. Le défaut est corrigé : les choix sont \og basculables \fg{}, et
 retoucher le choix actuel ferme la feuille.
+
+\textbf{Dans la CI.} Les flows 01 à 03 tournent aussi dans GitHub Actions,
+sur chaque \textit{pull request} et avant chaque mise en production (job
+\texttt{e2e}) : le job démarre PostgreSQL et le serveur de développement,
+construit l'APK \texttt{dev}, lance un émulateur Android et y joue les
+parcours. Le build de production attend que ce job soit vert. Le flow~04
+reste manuel, car il a besoin d'un compte email existant.
 
 \section{Évaluation heuristique}
 
@@ -810,8 +817,8 @@ projet en Dart, du réseau de neurones au temps réel. Sa génération de code
     implémentation des règles et des bots, testée une seule fois.
   \item Robustesse du temps réel : verrous, échéances, reprise au
     démarrage, tests des cas de déconnexion.
-  \item Couverture de tests élevée (354 tests, 4 parcours Maestro), CI
-    stricte, aucune erreur d'analyse statique.
+  \item Couverture de tests élevée (354 tests, 4 parcours Maestro dont 3
+    dans la CI), CI stricte, aucune erreur d'analyse statique.
   \item Internationalisation et thème traités comme un système, pas écran
     par écran.
 \end{itemize}
@@ -828,8 +835,9 @@ projet en Dart, du réseau de neurones au temps réel. Sa génération de code
   \item \textbf{Composants en mémoire} (planificateur, salles, présence) :
     le serveur ne peut tourner que sur une seule instance tant qu'ils ne
     sont pas remplacés par Redis.
-  \item \textbf{Tests Maestro hors CI} : ils demandent un appareil et le
-    serveur, et ne tournent qu'à la main.
+  \item \textbf{Tests Maestro lents dans la CI} : l'émulateur ajoute
+    plusieurs minutes à chaque \textit{pull request}, et le parcours avec un
+    vrai compte reste manuel.
   \item \textbf{Quelques fichiers longs} (\texttt{ServerGame},
     \texttt{FriendsEndpoint}) qui mériteraient d'être découpés.
   \item \textbf{Fusion d'un invité dans un compte} : l'Elo de l'invité est
@@ -1001,7 +1009,8 @@ Période & Réalisé \\
     sans Redis.
   \item Les explications de coups et l'assistant demandent une connexion et
     dépendent de la disponibilité d'Ollama Cloud.
-  \item Les tests Maestro ne tournent pas dans la CI.
+  \item Le parcours Maestro « invité $\rightarrow$ compte existant » ne
+    tourne pas dans la CI (il lui faut un compte email).
 \end{itemize}
 
 \chapter{Dépendances}

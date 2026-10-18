@@ -148,6 +148,8 @@ cd puissance4_server && dart test    # endpoints and game flows, embedded Postgr
 cd puissance4_flutter && flutter test
 ```
 
-CI (GitHub Actions) lints and tests every pull request; merging into
+CI (GitHub Actions) lints and tests every pull request, and plays the
+Maestro UI flows (`puissance4_flutter/.maestro/`) on an Android emulator
+against a dev server; merging into
 `production` builds the web app and a signed APK, deploys to Serverpod Cloud
 and publishes the APK as a GitHub release.
