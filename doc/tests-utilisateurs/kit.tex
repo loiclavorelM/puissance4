@@ -1,0 +1,196 @@
+% Kit des tests utilisateurs : guide de l'observateur, cartes de tâches,
+% fiches d'observation et questionnaire SUS, à imprimer (une fiche et un
+% questionnaire par participant). Les résultats se saisissent ensuite dans
+% resultats.csv (voir README.md).
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{pgffor}
+\usepackage{amssymb}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\pagestyle{empty}
+
+\newcommand{\case}{$\square$}
+\newcommand{\ligne}{\rule{\linewidth}{0.4pt}}
+\renewcommand{\arraystretch}{1.5}
+
+% Les cinq tâches, telles qu'on les lit au participant : sans le vocabulaire
+% de l'interface (« Normal », « Face à face »), pour ne pas le guider.
+\newcommand{\tacheUn}{Jouez une partie contre l'ordinateur, au niveau le
+  plus facile, jusqu'à la fin.}
+\newcommand{\tacheDeux}{Vous voulez garder votre progression sur un autre
+  téléphone : créez-vous un compte, sans perdre la partie que vous venez de
+  jouer.}
+\newcommand{\tacheTrois}{Revoyez la partie que vous venez de jouer, et
+  trouvez un coup où vous auriez pu mieux jouer : quel était le meilleur
+  coup ?}
+\newcommand{\tacheQuatre}{Un ami est assis en face de vous : lancez une
+  partie à deux sur ce téléphone.}
+\newcommand{\tacheCinq}{Un ami anglophone veut essayer l'application :
+  mettez-la en anglais.}
+
+\begin{document}
+
+%======================================================================
+\section*{Tests utilisateurs --- guide de l'observateur}
+%======================================================================
+
+\textbf{Objectif.} Vérifier qu'un joueur qui découvre l'application réussit
+les cinq tâches principales sans aide, et mesurer son ressenti avec le
+questionnaire SUS. Environ 15~minutes par participant.
+
+\paragraph{Préparer (une fois)}
+\begin{itemize}
+  \item Un téléphone Android avec l'application de \textbf{production}
+    (dernière release GitHub) : la création de compte envoie un vrai code
+    par email. Avec l'app \texttt{dev}, le code n'apparaît que dans les logs
+    du serveur.
+  \item Entre deux participants : désinstaller et réinstaller l'app (ou
+    effacer ses données), app en \textbf{français}, téléphone
+    \textbf{debout} (pas posé à plat), Wi-Fi activé.
+  \item Une adresse email que le participant peut consulter pendant le test
+    (la sienne, ou une adresse de test ouverte sur un autre appareil).
+  \item Un chronomètre, une fiche d'observation et un questionnaire SUS par
+    participant.
+\end{itemize}
+
+\paragraph{Participants}
+Cinq personnes qui n'ont \textbf{jamais vu l'application}. Varier les
+profils : joueurs réguliers et occasionnels, à l'aise ou non avec un
+smartphone. Personne qui a suivi le développement.
+
+\paragraph{Déroulé}
+\begin{enumerate}
+  \item \textbf{Accueil (1 min).} Lire : \og Je teste l'application,
+    pas vous : il n'y a pas de mauvaise réponse. Dites à voix haute ce que
+    vous pensez et ce que vous cherchez. Je ne pourrai pas vous aider pendant
+    les tâches. Les résultats sont anonymes et vous pouvez arrêter à tout
+    moment. \fg{} Demander l'accord oral.
+  \item \textbf{Tâches (10 min).} Donner les cartes une par une, dans
+    l'ordre. Démarrer le chrono quand le participant a lu la carte, l'arrêter
+    quand la tâche est faite ou abandonnée.
+  \item \textbf{Questionnaire SUS (2 min).} Le participant le remplit seul,
+    juste après les tâches, sans revenir sur ses réponses.
+  \item \textbf{Débriefing (2 min).} \og Qu'est-ce qui vous a le plus
+    gêné ? Qu'avez-vous aimé ? \fg{} Noter les citations.
+\end{enumerate}
+
+\paragraph{Noter le résultat de chaque tâche}
+\begin{description}[style=sameline,leftmargin=2.2em]
+  \item[R] \textbf{Réussie} seul.
+  \item[A] Réussie \textbf{avec aide} : bloqué plus d'une minute, on
+    donne un seul indice (\og regardez dans les onglets \fg{}).
+  \item[E] \textbf{Échec} : abandon, ou toujours pas réussie après 3~minutes.
+\end{description}
+Noter aussi chaque hésitation : mauvais onglet, retour arrière, question,
+remarque à voix haute.
+
+\paragraph{Quand la tâche est-elle réussie ?}
+\begin{enumerate}
+  \item La partie Normale est terminée (victoire, défaite ou nulle).
+  \item Le compte est créé (code email validé) et la partie de la tâche~1
+    apparaît dans l'Historique.
+  \item Le participant a ouvert le replay et désigne le meilleur coup
+    proposé par l'analyse.
+  \item Le plateau Face à face est affiché. Le mode n'est proposé que
+    téléphone posé à plat : comprendre ça fait partie de la tâche.
+  \item L'interface est en anglais.
+\end{enumerate}
+
+\paragraph{Après}
+Saisir chaque participant dans \texttt{resultats.csv}, puis lancer
+\texttt{python3 sus.py} : le tableau du rapport et la diapo se mettent à
+jour (voir \texttt{README.md}).
+
+%======================================================================
+\newpage
+\section*{Cartes de tâches}
+%======================================================================
+\textit{À découper, et à donner au participant une par une.}
+
+\vspace{6mm}
+\foreach \n/\t in {1/\tacheUn, 2/\tacheDeux, 3/\tacheTrois,
+                   4/\tacheQuatre, 5/\tacheCinq}{%
+  \noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+    \vspace{8mm}\large\textbf{Tâche \n}\par\vspace{3mm}\t\vspace{8mm}}}%
+  \par\vspace{6mm}}
+
+%======================================================================
+% Une fiche d'observation et un questionnaire par participant.
+%======================================================================
+\foreach \p in {1,...,5}{%
+\newpage
+\section*{Fiche d'observation --- participant P\p}
+
+Date : \rule{3cm}{0.4pt} \qquad
+Âge : \rule{1.5cm}{0.4pt} \qquad
+Joue sur mobile : \case{} jamais \case{} parfois \case{} souvent
+
+Connaît Puissance~4 : \case{} non \case{} oui \qquad
+Smartphone : \case{} Android \case{} iPhone
+
+\vspace{2mm}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}c>{\raggedright\arraybackslash}p{1.6cm}X@{}}
+\toprule
+Tâche & R \;/\; A \;/\; E & Temps (s) & Hésitations, remarques \\
+\midrule
+1. Partie contre l'ordinateur & \case\;\;\case\;\;\case & & \\[8mm]
+2. Créer un compte & \case\;\;\case\;\;\case & & \\[8mm]
+3. Meilleur coup (replay) & \case\;\;\case\;\;\case & & \\[8mm]
+4. Partie à deux & \case\;\;\case\;\;\case & & \\[8mm]
+5. Anglais & \case\;\;\case\;\;\case & & \\[8mm]
+\bottomrule
+\end{tabularx}
+
+\vspace{3mm}
+\textbf{Débriefing} --- ce qui a gêné :
+
+\ligne\par\vspace{5mm}\ligne
+
+\textbf{Ce qui a plu :}
+
+\ligne\par\vspace{5mm}\ligne
+
+%----------------------------------------------------------------------
+\newpage
+\section*{Questionnaire --- participant P\p}
+
+Pour chaque affirmation, cochez la case qui correspond le mieux à votre
+avis, de 1 (\textbf{pas du tout d'accord}) à 5 (\textbf{tout à fait
+d'accord}). Répondez spontanément, sans revenir en arrière.
+
+\vspace{3mm}
+\begin{tabularx}{\linewidth}{@{}rXccccc@{}}
+\toprule
+& & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+1 & Je pense que j'aimerais utiliser cette application fréquemment. & \case & \case & \case & \case & \case \\
+2 & J'ai trouvé l'application inutilement complexe. & \case & \case & \case & \case & \case \\
+3 & J'ai trouvé l'application facile à utiliser. & \case & \case & \case & \case & \case \\
+4 & Je pense que j'aurais besoin de l'aide d'une personne technique pour utiliser cette application. & \case & \case & \case & \case & \case \\
+5 & J'ai trouvé que les différentes fonctions de l'application étaient bien intégrées. & \case & \case & \case & \case & \case \\
+6 & J'ai trouvé qu'il y avait trop d'incohérences dans l'application. & \case & \case & \case & \case & \case \\
+7 & J'imagine que la plupart des gens apprendraient très vite à utiliser cette application. & \case & \case & \case & \case & \case \\
+8 & J'ai trouvé l'application très contraignante à utiliser. & \case & \case & \case & \case & \case \\
+9 & Je me suis senti(e) très en confiance en utilisant l'application. & \case & \case & \case & \case & \case \\
+10 & J'ai dû apprendre beaucoup de choses avant de pouvoir utiliser cette application. & \case & \case & \case & \case & \case \\
+\bottomrule
+\end{tabularx}
+
+\vspace{4mm}
+\textit{Questionnaire SUS (System Usability Scale), J.~Brooke, 1996.}
+}
+
+\end{document}

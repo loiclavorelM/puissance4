@@ -40,14 +40,15 @@
     \footnotesize #3
   \end{minipage}}
 
-% À compléter par l'équipe : met en évidence ce qui ne peut pas être inventé.
+% À compléter par l'auteur : met en évidence ce qui ne peut pas être inventé.
 \newcommand{\acompleter}[1]{{\color{orange!75!black}\itshape [À compléter : #1]}}
+\input{tests-utilisateurs}
 
 \title{\textbf{Rapport de projet}\\[6pt]
   \Large Puissance 4 RL\\[2pt]
   \large Application mobile Flutter, bots entraînés par renforcement,\\
   backend Serverpod}
-\author{Loïc Lavorel \and [Nom Prénom du/de la partenaire]}
+\author{Loïc Lavorel}
 \date{Semestre de printemps 2026 --- Advanced Mobile Applications (HES-SO)\\[4pt]
   \small Dépôt : \url{https://github.com/loiclavorelM/puissance4}\\
   Application web : \url{https://puissance4.serverpod.space/}\\
@@ -61,8 +62,8 @@
 \noindent
 \textbf{Puissance 4 RL} est une application mobile de Puissance 4 écrite en
 Flutter, avec un backend entièrement réalisé en Serverpod (Dart, PostgreSQL).
-Tous les adversaires artificiels sont des réseaux de neurones que nous avons
-entraînés nous-mêmes par \textit{self-play}, à la manière d'AlphaZero. Le
+Tous les adversaires artificiels sont des réseaux de neurones que j'ai
+entraînés moi-même par \textit{self-play}, à la manière d'AlphaZero. Le
 même réseau tourne sur le téléphone (TensorFlow Lite, sans réseau) et sur le
 serveur (réimplémentation en Dart pur), du niveau \og Très facile \fg{} à
 l'\og Expert \fg{}, qui calcule 800 simulations MCTS par coup.
@@ -102,11 +103,11 @@ langues. Le \textbf{Serverpod Hackathon} (15 septembre -- 14 octobre 2026)
 juge le fonctionnement, l'usage de Serverpod, la qualité de réalisation et
 l'utilité.
 
-Nous avons choisi le Puissance 4 parce que le jeu est connu de tous : on peut
+J'ai choisi le Puissance 4 parce que le jeu est connu de tous : on peut
 consacrer l'effort à ce qui le rend intéressant sur mobile. Les applications
 existantes proposent soit un bot aléatoire, soit un solveur imbattable. Elles
 demandent souvent une connexion et n'expliquent jamais pourquoi on a perdu.
-Nous voulions :
+Je voulais :
 \begin{itemize}
   \item des adversaires crédibles à tous les niveaux, qui fonctionnent même
         en avion ;
@@ -122,14 +123,14 @@ Nous voulions :
   \item[Flutter et Dart] Framework d'interface multiplateforme de Google.
     Une seule base de code produit l'application Android, iOS et web. L'UI
     est décrite par des \textit{widgets} composables, recalculés quand l'état
-    change. Nous utilisons \textbf{Riverpod} pour l'état et l'injection de
+    change. J'utilise \textbf{Riverpod} pour l'état et l'injection de
     dépendances, et les outils \textbf{l10n} officiels (fichiers
     \texttt{.arb}) pour les traductions.
   \item[Serverpod] Framework backend en Dart. On décrit les modèles de
     données en YAML (\texttt{.spy.yaml}). Serverpod génère l'ORM PostgreSQL,
     les migrations et un client Dart typé, utilisé directement par
     l'application. Les \textit{endpoints} sont des classes Dart ; les
-    \textit{streams} assurent le temps réel par WebSocket. Nous utilisons
+    \textit{streams} assurent le temps réel par WebSocket. J'utilise
     aussi ses modules officiels : authentification
     (\texttt{serverpod\_auth\_idp}, sessions JWT), stockage de fichiers,
     messages entre sessions, tâches planifiées, tests sur PostgreSQL
@@ -176,7 +177,7 @@ bugs connus, les dépendances et les aides extérieures.
 
 \subsection{Maquettes}
 
-Avant d'écrire du code, nous avons dessiné huit maquettes haute fidélité des
+Avant d'écrire du code, j'ai dessiné huit maquettes haute fidélité des
 écrans principaux (figure~\ref{fig:maquettes}) : connexion, accueil, jeu,
 classement, historique, profil. Elles ont fixé l'identité visuelle : fond
 bleu nuit, un seul accent corail pour les actions, jaune pour l'Elo et les
@@ -210,7 +211,7 @@ statistiques, modes), même code couleur.}
 \subsection{Personas}
 
 Les personas ci-dessous résument les profils d'utilisateurs visés par le
-cahier des charges. Nous les avons formalisés pour ce rapport ; chacun
+cahier des charges. Je les ai formalisés pour ce rapport ; chacun
 justifie une décision de design.
 
 \begin{description}[style=nextline]
@@ -373,7 +374,7 @@ techniques.
 \label{chap:eval}
 %======================================================================
 
-Nous avons évalué l'application à trois niveaux : la justesse du code (tests
+J'ai évalué l'application à trois niveaux : la justesse du code (tests
 automatisés), les parcours d'interface (tests de bout en bout sur un vrai
 téléphone) et l'utilisabilité (évaluation heuristique, puis tests
 utilisateurs).
@@ -456,7 +457,7 @@ reste manuel, car il a besoin d'un compte email existant.
 
 \section{Évaluation heuristique}
 
-Nous avons passé l'application en revue avec les dix heuristiques de
+J'ai passé l'application en revue avec les dix heuristiques de
 Nielsen. Le tableau résume les constats et les corrections.
 
 \begin{table}[H]
@@ -492,22 +493,22 @@ par tâche et les hésitations (\textit{think aloud}). À la fin, chaque
 participant remplit le questionnaire \textbf{SUS} (\textit{System Usability
 Scale}, 10 questions, score de 0 à 100 ; 68 est la moyenne usuelle).
 
+Le guide de l'observateur, les cartes de tâches, la fiche d'observation et
+le questionnaire SUS sont dans \texttt{doc/tests-utilisateurs/}.
+Une tâche est \og réussie seul \fg{} sans aucune aide, \og avec aide \fg{}
+après un seul indice donné au bout d'une minute de blocage, et en échec
+après 3~minutes. Le temps médian ne compte que les tâches réussies.
+
 \begin{table}[H]
 \centering
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Tâche & Réussite & Temps moyen & Remarques \\
-\midrule
-1. Partie Normale & \acompleter{x/5} & & \\
-2. Créer un compte & \acompleter{x/5} & & \\
-3. Meilleur coup en replay & \acompleter{x/5} & & \\
-4. Face à face & \acompleter{x/5} & & \\
-5. Anglais & \acompleter{x/5} & & \\
-\midrule
-\textbf{Score SUS moyen} & \multicolumn{3}{c}{\acompleter{score}} \\
-\bottomrule
-\end{tabular}
-\caption{Résultats des tests utilisateurs.}
+\utTableauTaches
+\caption{Résultats par tâche (\utNombre{} participants).}
+\end{table}
+
+\begin{table}[H]
+\centering
+\utTableauSus
+\caption{Scores SUS (moyenne \utSusMoyen{}/100).}
 \end{table}
 
 \acompleter{les observations principales et les changements faits à la
@@ -616,7 +617,7 @@ Expert & it100 & 800 & 0 & 1900 \\
 TensorFlow Lite. Chaque étape vérifie que les sorties restent identiques. Sur
 Android et iOS, \texttt{tflite\_flutter} l'exécute dans un \textit{isolate}
 en arrière-plan, pour que l'interface reste fluide pendant les 800
-simulations de l'Expert. Pour le serveur et le web, sans TFLite, nous avons
+simulations de l'Expert. Pour le serveur et le web, sans TFLite, j'ai
 écrit \texttt{ConnectFourNet} : il lit les poids \textbf{directement dans le
 fichier \texttt{.tflite}} et recalcule le réseau en Dart pur avec des
 instructions SIMD (\texttt{Float32x4}). Un test vérifie qu'il donne les mêmes
@@ -655,14 +656,14 @@ est celui dont l'Elo est le plus proche de celui du joueur.
 
 L'authentification utilise le module natif de Serverpod (email et mot de
 passe, sessions JWT), sans Firebase. Le profil de jeu (pseudo, photo, Elo)
-est notre propre modèle \texttt{User}, lié à l'\texttt{AuthUser} du module.
+est un modèle propre au projet, \texttt{User}, lié à l'\texttt{AuthUser} du module.
 
 \begin{itemize}
   \item \textbf{Invité.} \og Continuer sans compte \fg{} crée un
     \texttt{AuthUser} anonyme dès que le serveur répond. Sans serveur, un
     profil invité local permet quand même de jouer.
   \item \textbf{Créer un compte} (US0.2). Le module crée toujours un
-    \textit{nouvel} \texttt{AuthUser} à l'inscription. Nous surchargeons
+    \textit{nouvel} \texttt{AuthUser} à l'inscription. L'app surcharge
     \texttt{finishRegistration} : le compte email est fusionné
     \textit{dans} l'invité (\texttt{AccountMerger}). Le joueur garde le même
     identifiant, donc son profil, son Elo, ses parties et son espace de
@@ -800,10 +801,10 @@ Serverpod Cloud et publie l'APK comme \textit{release} GitHub.
 
 L'application remplit le cahier des charges et va au-delà : les extensions
 prévues comme optionnelles (mode invité, Multijoueur, revue par IA) sont
-toutes livrées, et nous avons ajouté les amis et l'assistant. Les choix
+toutes livrées, et j'ai ajouté les amis et l'assistant. Les choix
 structurants ont tenu : un paquet de règles partagé, un seul écran de jeu
 avec des moteurs interchangeables, et un serveur arbitre qui garde la base
-de données comme source de vérité. Serverpod nous a permis d'écrire tout le
+de données comme source de vérité. Serverpod m'a permis d'écrire tout le
 projet en Dart, du réseau de neurones au temps réel. Sa génération de code
 (modèles, client, migrations) a évité une grande partie du code répétitif.
 
@@ -1069,7 +1070,7 @@ Ollama Cloud (\texttt{gpt-oss:120b}) & LLM des explications et de l'assistant \\
   \item \textbf{Assistant de programmation IA} : Claude Code (Anthropic) a
     été utilisé pendant le développement, pour écrire et relire du code, des
     tests et de la documentation, dont une partie de ce rapport. Le code a
-    été relu, testé et intégré par l'équipe.
+    été relu, testé et intégré par moi.
   \item \acompleter{autres sources consultées (articles, discussions avec
     d'autres étudiants, etc.)}
 \end{itemize}
