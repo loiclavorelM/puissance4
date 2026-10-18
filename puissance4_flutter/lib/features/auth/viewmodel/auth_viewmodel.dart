@@ -55,6 +55,7 @@ class AuthViewModel extends Notifier<AuthState> {
       }
     });
 
+    _authUserId = client.auth.authInfo?.authUserId;
     if (client.auth.isAuthenticated) {
       return const AuthState(status: AuthStatus.serverAuthenticated);
     }
@@ -65,7 +66,31 @@ class AuthViewModel extends Notifier<AuthState> {
 
   GuestRepository get _repository => ref.read(guestRepositoryProvider);
 
+  /// `authUserId` of the current server session, to tell a switch to
+  /// another account (a guest signing in to their email account, T0.2.3)
+  /// from a token refresh.
+  UuidValue? _authUserId;
+
   void _onAuthInfoChanged() {
+    final previous = _authUserId;
+    final current = client.auth.authInfo?.authUserId;
+    _authUserId = current;
+    if (current == null) return;
+    if (previous != null && previous != current) {
+      unawaited(_switchAccount());
+      return;
+    }
+    state = const AuthState(status: AuthStatus.serverAuthenticated);
+  }
+
+  /// Same device, other account: the guest's sync space and cache belong to
+  /// a user that no longer exists (its games were moved to the account on
+  /// the server). Passing through [AuthStatus.loading] rebuilds the main
+  /// shell, so every screen reloads for the account.
+  Future<void> _switchAccount() async {
+    state = const AuthState(status: AuthStatus.loading);
+    await ref.read(offlineSyncSessionHolderProvider).closeAndWipe();
+    await ref.read(localCacheProvider).clear();
     if (client.auth.isAuthenticated) {
       state = const AuthState(status: AuthStatus.serverAuthenticated);
     }

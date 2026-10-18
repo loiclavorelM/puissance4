@@ -276,10 +276,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your Elo, games and history stay on this account. You can then sign in with your email on any device.';
 
   @override
-  String get createAccountSignInBlocked =>
-      'To sign in to an existing account, sign out first from the settings — your guest progress will not be kept.';
-
-  @override
   String get createGameFailedRetry => 'Couldn\'t create the game. Try again.';
 
   @override
@@ -550,6 +546,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestAccount => 'Guest account';
+
+  @override
+  String get guestSignIn => 'Sign in to my account';
+
+  @override
+  String get guestSignInHint =>
+      'Already have an account? Your guest games will be added to it.';
+
+  @override
+  String get guestSignInIntro =>
+      'Your guest games join your account. Your account keeps its username, Elo and friends.';
+
+  @override
+  String get guestSignedIn =>
+      'Signed in: your guest games joined your account.';
 
   @override
   String get guestAccountHint =>
