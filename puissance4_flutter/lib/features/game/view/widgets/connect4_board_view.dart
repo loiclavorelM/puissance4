@@ -58,36 +58,42 @@ class Connect4BoardView extends StatelessWidget {
           children: [
             for (var column = 0; column < Connect4Rules.columns; column++)
               Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onColumnTap == null
-                      ? null
-                      : () => onColumnTap!(column),
-                  child: Column(
-                    children: [
-                      // Rangée du haut en premier : on parcourt de 5 à 0.
-                      for (var row = Connect4Rules.rows - 1; row >= 0; row--)
-                        Expanded(
-                          child: _Cell(
-                            color: row < stacks[column].length
-                                ? _discColor(stacks[column][row])
-                                : null,
-                            highlighted: highlight.contains((column, row)),
-                            dropFrom:
-                                column == lastColumn &&
-                                    row == stacks[column].length - 1
-                                ? Connect4Rules.rows - row
-                                : null,
-                            dropKey: moves.length,
-                            hintColor:
-                                hint != null &&
-                                    hint!.$1 == column &&
-                                    hint!.$2 == row
-                                ? colorOf(hint!.$3)
-                                : null,
+                // `identifier` : l'id que voient les tests d'UI (Maestro,
+                // `.maestro/`), le même dans toutes les langues.
+                child: Semantics(
+                  identifier: 'board-column-$column',
+                  button: onColumnTap != null,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onColumnTap == null
+                        ? null
+                        : () => onColumnTap!(column),
+                    child: Column(
+                      children: [
+                        // Rangée du haut en premier : on parcourt de 5 à 0.
+                        for (var row = Connect4Rules.rows - 1; row >= 0; row--)
+                          Expanded(
+                            child: _Cell(
+                              color: row < stacks[column].length
+                                  ? _discColor(stacks[column][row])
+                                  : null,
+                              highlighted: highlight.contains((column, row)),
+                              dropFrom:
+                                  column == lastColumn &&
+                                      row == stacks[column].length - 1
+                                  ? Connect4Rules.rows - row
+                                  : null,
+                              dropKey: moves.length,
+                              hintColor:
+                                  hint != null &&
+                                      hint!.$1 == column &&
+                                      hint!.$2 == row
+                                  ? colorOf(hint!.$3)
+                                  : null,
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
