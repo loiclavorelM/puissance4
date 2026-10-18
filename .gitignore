@@ -25,3 +25,6 @@ pubspec_overrides.yaml
 .vscode/
 
 rl_training/export/
+
+# Zip du projet Overleaf (régénérable depuis doc/overleaf/)
+doc/puissance4-overleaf.zip

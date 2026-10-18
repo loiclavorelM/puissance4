@@ -1,0 +1,1068 @@
+\documentclass[a4paper,11pt]{report}
+
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{pdfpages}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlist{leftmargin=1.5em,itemsep=2pt,topsep=4pt}
+% Laisse respirer les lignes qui contiennent de longs noms en \texttt.
+\setlength{\emergencystretch}{3em}
+\captionsetup{font=small,labelfont=bf}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  showstringspaces=false,
+  backgroundcolor=\color{gray!8}
+}
+
+% Une capture de téléphone avec sa légende (largeur relative à la ligne).
+\newcommand{\phone}[3][0.23]{%
+  \begin{minipage}[t]{#1\textwidth}\centering
+    \includegraphics[width=\linewidth]{figures/#2}\\[2pt]
+    \footnotesize #3
+  \end{minipage}}
+
+% À compléter par l'équipe : met en évidence ce qui ne peut pas être inventé.
+\newcommand{\acompleter}[1]{{\color{orange!75!black}\itshape [À compléter : #1]}}
+
+\title{\textbf{Rapport de projet}\\[6pt]
+  \Large Puissance 4 RL\\[2pt]
+  \large Application mobile Flutter, bots entraînés par renforcement,\\
+  backend Serverpod}
+\author{Loïc Lavorel \and [Nom Prénom du/de la partenaire]}
+\date{Semestre de printemps 2026 --- Advanced Mobile Applications (HES-SO)\\[4pt]
+  \small Dépôt : \url{https://github.com/loiclavorelM/puissance4}\\
+  Application web : \url{https://puissance4.serverpod.space/}\\
+  Vidéo de démonstration : \url{https://youtu.be/ldzXRch4qyI}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+\textbf{Puissance 4 RL} est une application mobile de Puissance 4 écrite en
+Flutter, avec un backend entièrement réalisé en Serverpod (Dart, PostgreSQL).
+Tous les adversaires artificiels sont des réseaux de neurones que nous avons
+entraînés nous-mêmes par \textit{self-play}, à la manière d'AlphaZero. Le
+même réseau tourne sur le téléphone (TensorFlow Lite, sans réseau) et sur le
+serveur (réimplémentation en Dart pur), du niveau \og Très facile \fg{} à
+l'\og Expert \fg{}, qui calcule 800 simulations MCTS par coup.
+
+L'application propose quatre façons de jouer, toutes rendues par un seul
+écran de jeu : \textbf{Normal} contre un bot sur l'appareil, jouable
+hors-ligne ; \textbf{Classé} contre un bot joué par le serveur, qui valide
+chaque coup et met à jour l'Elo ; \textbf{Multijoueur} en temps réel ; et
+\textbf{Face à face} à deux sur le même téléphone, proposé seulement quand le
+téléphone est posé à plat. Elle est \textit{context-aware} : l'accéléromètre
+détecte une secousse (arrêter ou relancer une partie, ajouter un ami en
+secouant les deux téléphones) et la position à plat ; la caméra sert à la
+photo de profil et à scanner le QR code d'un ami ; la connectivité pilote le
+mode hors-ligne et la synchronisation. Toute partie peut être rejouée, avec le
+meilleur coup calculé et expliqué par un LLM. Un assistant compose un tableau
+de bord de statistiques à partir d'une phrase, via un serveur MCP.
+
+L'application est disponible en français et en anglais, en thème clair ou
+sombre. Elle est couverte par 354 tests automatisés et 4 parcours d'UI de bout
+en bout (Maestro) joués sur un téléphone Android. Elle est déployée sur
+Serverpod Cloud et a été soumise au Serverpod Hackathon 2026.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\chapter{Introduction}
+%======================================================================
+
+\section{Contexte et objectifs}
+
+Le projet répond à deux cadres. Le cours \textit{Advanced Mobile
+Applications} demande une application mobile Flutter dotée d'une interface
+graphique, \textit{context-aware}, qui utilise au moins un capteur pour
+faciliter ou enrichir l'interaction, et qui fonctionne au moins en deux
+langues. Le \textbf{Serverpod Hackathon} (15 septembre -- 14 octobre 2026)
+juge le fonctionnement, l'usage de Serverpod, la qualité de réalisation et
+l'utilité.
+
+Nous avons choisi le Puissance 4 parce que le jeu est connu de tous : on peut
+consacrer l'effort à ce qui le rend intéressant sur mobile. Les applications
+existantes proposent soit un bot aléatoire, soit un solveur imbattable. Elles
+demandent souvent une connexion et n'expliquent jamais pourquoi on a perdu.
+Nous voulions :
+\begin{itemize}
+  \item des adversaires crédibles à tous les niveaux, qui fonctionnent même
+        en avion ;
+  \item un mode classé dans lequel on ne peut pas tricher ;
+  \item un coach qui explique un mauvais coup en langage naturel ;
+  \item une application qui s'adapte à la situation physique du joueur
+        (seul, à deux autour d'une table, hors réseau).
+\end{itemize}
+
+\section{Technologies utilisées}
+
+\begin{description}[style=nextline,leftmargin=1.5em]
+  \item[Flutter et Dart] Framework d'interface multiplateforme de Google.
+    Une seule base de code produit l'application Android, iOS et web. L'UI
+    est décrite par des \textit{widgets} composables, recalculés quand l'état
+    change. Nous utilisons \textbf{Riverpod} pour l'état et l'injection de
+    dépendances, et les outils \textbf{l10n} officiels (fichiers
+    \texttt{.arb}) pour les traductions.
+  \item[Serverpod] Framework backend en Dart. On décrit les modèles de
+    données en YAML (\texttt{.spy.yaml}). Serverpod génère l'ORM PostgreSQL,
+    les migrations et un client Dart typé, utilisé directement par
+    l'application. Les \textit{endpoints} sont des classes Dart ; les
+    \textit{streams} assurent le temps réel par WebSocket. Nous utilisons
+    aussi ses modules officiels : authentification
+    (\texttt{serverpod\_auth\_idp}, sessions JWT), stockage de fichiers,
+    messages entre sessions, tâches planifiées, tests sur PostgreSQL
+    embarqué, et \textbf{Serverpod Cloud} pour le déploiement.
+  \item[serverpod\_offline\_sync] Module expérimental de synchronisation
+    hors-ligne par CRDT. Un modèle déclaré \texttt{database: sync} existe à
+    la fois dans une base SQLite sur le téléphone et dans PostgreSQL. Les
+    deux sont fusionnés automatiquement au retour du réseau.
+  \item[Apprentissage par renforcement] Entraînement façon AlphaZero en
+    PyTorch sur Google Colab : un réseau résiduel avec une tête politique et
+    une tête valeur, guidé par une recherche arborescente Monte-Carlo
+    (MCTS). Export vers \textbf{TensorFlow Lite} pour le téléphone
+    (\texttt{tflite\_flutter}).
+  \item[LLM et MCP] Les explications de coups et l'assistant utilisent un
+    modèle de langage hébergé (Ollama Cloud, \texttt{gpt-oss:120b}). La clé
+    reste côté serveur. L'assistant appelle des outils exposés par un serveur
+    \textbf{Model Context Protocol} (MCP), qui tourne dans Serverpod.
+  \item[Capteurs] \texttt{sensors\_plus} (accéléromètre),
+    \texttt{image\_picker} et \texttt{mobile\_scanner} (caméra),
+    \texttt{connectivity\_plus} (réseau).
+  \item[Qualité] GitHub Actions (analyse, formatage, tests sur chaque
+    \textit{pull request}, build signé et déploiement depuis
+    \texttt{production}), \texttt{serverpod\_test}, \texttt{flutter\_test},
+    et \textbf{Maestro} pour les parcours d'UI de bout en bout.
+\end{description}
+
+\section{Plan du rapport}
+
+Le chapitre~\ref{chap:ux} présente les choix d'UX et les méthodes de design.
+Le chapitre~\ref{chap:eval} décrit comment l'application a été évaluée. Les
+chapitres techniques~\ref{chap:tech} et~\ref{chap:pb} expliquent le
+\og quoi \fg{} et le \og comment \fg{}, puis les problèmes rencontrés. Le
+chapitre~\ref{chap:conclusion} conclut et fait l'autocritique du code. Le
+manuel d'utilisateur est au chapitre~\ref{chap:manuel}. Les annexes
+contiennent le cahier des charges d'origine, le planning avant/après, les
+bugs connus, les dépendances et les aides extérieures.
+
+%======================================================================
+\chapter{Expérience utilisateur}
+\label{chap:ux}
+%======================================================================
+
+\section{Méthodes de design}
+
+\subsection{Maquettes}
+
+Avant d'écrire du code, nous avons dessiné huit maquettes haute fidélité des
+écrans principaux (figure~\ref{fig:maquettes}) : connexion, accueil, jeu,
+classement, historique, profil. Elles ont fixé l'identité visuelle : fond
+bleu nuit, un seul accent corail pour les actions, jaune pour l'Elo et les
+pions adverses, cartes arrondies. Elles ont aussi fixé la navigation par
+barre d'onglets en bas. La figure~\ref{fig:maquette-vs-app} compare une
+maquette à l'écran final.
+
+\begin{figure}[H]
+\centering
+\phone[0.18]{maquette-1.png}{(a)}\hfill
+\phone[0.18]{maquette-2.png}{(b)}\hfill
+\phone[0.18]{maquette-3.png}{(c)}\hfill
+\phone[0.18]{maquette-4.png}{(d)}\\[6pt]
+\phone[0.18]{maquette-5.png}{(e)}\hfill
+\phone[0.18]{maquette-6.png}{(f)}\hfill
+\phone[0.18]{maquette-7.png}{(g)}\hfill
+\phone[0.18]{maquette-8.png}{(h)}
+\caption{Les maquettes du cahier des charges.}
+\label{fig:maquettes}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\phone[0.22]{maquette-2.png}{Maquette}\hspace{1.5cm}
+\phone[0.22]{00_home.png}{Application}
+\caption{De la maquette à l'écran d'accueil livré : même hiérarchie (profil,
+statistiques, modes), même code couleur.}
+\label{fig:maquette-vs-app}
+\end{figure}
+
+\subsection{Personas}
+
+Les personas ci-dessous résument les profils d'utilisateurs visés par le
+cahier des charges. Nous les avons formalisés pour ce rapport ; chacun
+justifie une décision de design.
+
+\begin{description}[style=nextline]
+  \item[Léa, 24 ans, pendulaire] Joue 5 minutes dans le train, souvent sans
+    réseau. Ne veut pas créer de compte pour essayer. \textit{Conséquences :}
+    mode invité sans inscription, bots sur l'appareil, parties Normales
+    stockées hors-ligne puis synchronisées.
+  \item[Karim, 31 ans, compétiteur] Veut progresser et se comparer. Méfiant
+    envers les classements truqués. \textit{Conséquences :} Elo, classement
+    global et entre amis, mode Classé joué par le serveur qui valide chaque
+    coup, revue des parties avec le meilleur coup expliqué.
+  \item[Famille Martin, au café] Un seul téléphone posé sur la table, deux
+    enfants qui veulent jouer ensemble. \textit{Conséquence :} le mode Face à
+    face apparaît tout seul quand le téléphone est posé à plat.
+  \item[Sofia, 27 ans, anglophone] Vit en Suisse romande et préfère
+    l'anglais. \textit{Conséquence :} toute l'interface en français et en
+    anglais, langue de l'appareil par défaut, modifiable dans les Réglages.
+\end{description}
+
+\subsection{Scénarios}
+
+\begin{enumerate}
+  \item \textbf{Première partie en 10 secondes.} Léa installe l'app,
+    touche \og Continuer sans compte \fg{}, choisit \og Normal \fg{}, puis un
+    niveau, et joue. Aucun formulaire, aucun réseau requis.
+  \item \textbf{Garder sa progression.} Après quelques parties, Léa ouvre
+    les Réglages et choisit \og Créer un compte \fg{} : son Elo, ses parties
+    et son historique sont conservés. Si elle avait déjà un compte, \og Se
+    connecter à mon compte \fg{} y ajoute ses parties d'invité.
+  \item \textbf{Comprendre une défaite.} Karim perd en Classé. Dans
+    l'Historique, il rejoue la partie coup par coup. À chaque coup, l'app
+    indique la colonne que l'Expert aurait jouée et un LLM explique pourquoi.
+  \item \textbf{Défier un ami à côté de soi.} Deux amis secouent leurs
+    téléphones en même temps : ils deviennent amis. L'un lance un défi en un
+    toucher, l'autre reçoit une bannière et rejoint la partie.
+  \item \textbf{Jouer à deux sur un téléphone.} La famille Martin pose le
+    téléphone sur la table : la carte \og Face à face \fg{} apparaît.
+\end{enumerate}
+
+\section{Application des concepts du cours}
+
+\subsection{Context-aware : l'application s'adapte au contexte physique}
+
+\begin{itemize}
+  \item \textbf{Posé à plat.} L'accéléromètre (gravité comprise) mesure
+    l'inclinaison. Sous 10° pendant 0,7~s, le téléphone est \og à plat \fg{}
+    et le mode Face à face apparaît. Au-delà de 20°, il disparaît. Cette
+    hystérésis évite le clignotement quand on tient le téléphone presque à
+    l'horizontale. Quand il n'est pas à plat, une ligne invite à le poser
+    (figure~\ref{fig:context}). Sans capteur (web, ordinateur), le mode est
+    toujours proposé.
+  \item \textbf{Secousse.} Plusieurs mouvements brusques en moins d'une
+    seconde arrêtent une partie Normale, ou en relancent une sur l'écran de
+    fin. Un simple choc ne suffit pas. La secousse est désactivée en Classé
+    et en Multijoueur : on ne doit pas pouvoir effacer une défaite qui compte
+    pour l'Elo ou qui implique un autre joueur.
+  \item \textbf{Secousse simultanée.} Deux joueurs qui secouent leurs
+    téléphones au même moment sont appariés par le serveur et deviennent amis
+    (\texttt{ShakeMatcher}).
+  \item \textbf{Réseau.} Un indicateur \og Connecté / Hors ligne \fg{} suit
+    l'état réel du serveur, pas seulement celui du Wi-Fi. Hors ligne, les
+    modes qui ont besoin du serveur sont grisés avec une explication. Les
+    parties Normales jouées hors-ligne sont synchronisées dès le retour du
+    serveur.
+  \item \textbf{Caméra.} Photo de profil, et scan du QR code d'un ami.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\phone{32_home_upright.png}{Téléphone tenu : invitation à le poser}\hfill
+\phone{29_face_to_face.png}{Posé à plat : Face à face}\hfill
+\phone{36_shake.png}{Secousse en partie Normale}\hfill
+\phone{33_offline_normal_game.png}{Partie hors-ligne}
+\caption{Le contexte physique change ce que propose l'application.}
+\label{fig:context}
+\end{figure}
+
+\subsection{Cohérence et standards}
+
+\begin{itemize}
+  \item \textbf{Un seul écran de jeu} pour les quatre modes et le replay. Le
+    plateau, les cartes des joueurs, le statut (\og À toi de jouer \fg{},
+    \og Victoire ! \fg{}) et le bouton Abandonner sont toujours au même
+    endroit. Ce qui change d'un mode à l'autre est caché derrière un moteur
+    de jeu (section~\ref{sec:moteurs}).
+  \item \textbf{Un système de design} (\texttt{AppPalette}) : toutes les
+    couleurs viennent d'une palette claire et d'une palette sombre, lues par
+    \texttt{context.colors}. Aucune couleur n'est codée en dur dans un écran.
+    Le thème suit le système par défaut et se change dans les Réglages.
+  \item \textbf{Composants Material 3} (barre de navigation, feuilles du
+    bas, boîtes de dialogue) : le joueur retrouve les comportements Android
+    qu'il connaît.
+\end{itemize}
+
+\subsection{Retour d'information (feedback) et visibilité de l'état}
+
+\begin{itemize}
+  \item Le dernier pion tombe avec une animation ; une partie gagnée met en
+    évidence les quatre pions alignés.
+  \item Pendant que le bot réfléchit, le statut l'indique
+    (\og Expert réfléchit\dots{} \fg{}). En partie serveur, un compte à
+    rebours montre le temps restant pour jouer (60~s).
+  \item En fin de partie Classée, la variation d'Elo est affichée tout de
+    suite (\og Victoire ! +16 \fg{}).
+  \item Les erreurs arrivent sous forme de messages traduits et compréhensibles
+    (\og Connexion au serveur requise \fg{}), jamais sous forme d'exception
+    brute.
+\end{itemize}
+
+\subsection{Prévention des erreurs et contrôle par l'utilisateur}
+
+\begin{itemize}
+  \item Abandonner une partie demande confirmation, et le dialogue dit ce
+    que l'abandon implique (défaite, ou partie annulée si aucun coup n'a été
+    joué).
+  \item Un invité qui se déconnecte est prévenu qu'il perdra sa progression,
+    avec un raccourci vers \og Créer un compte \fg{}.
+  \item Le panneau d'édition d'un widget de statistiques ne propose que des
+    combinaisons valides ; toute modification du tableau de bord peut être
+    annulée.
+  \item Les boutons inutilisables sont désactivés plutôt que de produire une
+    erreur (par exemple, la connexion par email hors-ligne).
+\end{itemize}
+
+\subsection{Faible charge cognitive et apprentissage progressif}
+
+Le premier écran ne demande qu'un choix (se connecter ou continuer en
+invité). L'accueil montre trois informations (parties, victoires, Elo), puis
+les modes. Les fonctions avancées (revue par LLM, assistant, amis) sont dans
+des onglets dédiés et ne gênent pas la partie rapide. Les niveaux de bot sont
+décrits par une phrase et un Elo indicatif plutôt que par des paramètres
+techniques.
+
+\subsection{Accessibilité et internationalisation}
+
+\begin{itemize}
+  \item Toutes les chaînes affichées sont dans \texttt{app\_fr.arb} (modèle)
+    et \texttt{app\_en.arb} : plus de 600 traductions (330 clés par langue). Les modèles et moteurs ne
+    renvoient que des codes (\texttt{GameNotice},
+    \texttt{UsernameProblem}\dots), traduits dans la vue.
+  \item Les noms de bots, stockés en français sur le serveur, sont traduits
+    côté client.
+  \item Le plateau et les cartes de bot exposent des identifiants de
+    sémantique, lus par les lecteurs d'écran et par les tests Maestro.
+  \item Thème clair et sombre, contrastes vérifiés sur les deux palettes.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\phone{05_normal_levels.png}{Choix du niveau}\hfill
+\phone{06_normal_expert_game.png}{Partie contre l'Expert}\hfill
+\phone{09_review_llm.png}{Revue : meilleur coup expliqué}\hfill
+\phone{30_settings_fr_light.png}{Réglages, thème clair}
+\caption{Parcours d'une partie, de la sélection du niveau à la revue.}
+\label{fig:parcours}
+\end{figure}
+
+%======================================================================
+\chapter{Évaluations}
+\label{chap:eval}
+%======================================================================
+
+Nous avons évalué l'application à trois niveaux : la justesse du code (tests
+automatisés), les parcours d'interface (tests de bout en bout sur un vrai
+téléphone) et l'utilisabilité (évaluation heuristique, puis tests
+utilisateurs).
+
+\section{Tests automatisés}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llr@{}}
+\toprule
+Paquet & Ce qui est testé & Tests \\
+\midrule
+\texttt{puissance4\_rules} & règles, MCTS, garde tactique, parité réseau Dart = TFLite & 35 \\
+\texttt{puissance4\_server} & endpoints, parties serveur, Elo, amis, assistant, fusion de comptes & 155 \\
+\texttt{puissance4\_flutter} & widgets, viewmodels, moteurs de jeu, l10n, capteurs simulés & 101 \\
+\texttt{assistant\_contracts} & contrats JSON des outils et widgets & 29 \\
+\texttt{assistant\_ui} & tableau de bord et chat & 34 \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Total}} & \textbf{354} \\
+\bottomrule
+\end{tabular}
+\caption{Tests automatisés, tous verts au 18 octobre 2026.}
+\label{tab:tests}
+\end{table}
+
+Les tests serveur tournent avec \texttt{serverpod\_test} sur une base
+PostgreSQL embarquée, sans Docker. Ils couvrent les cas difficiles du temps
+réel : reconnexion pendant le délai de grâce, redémarrage du serveur au
+milieu d'une partie, coup joué hors délai, deux joueurs qui jouent en même
+temps. La CI les lance sur chaque \textit{pull request}, avec
+\texttt{dart analyze --fatal-infos} et une vérification que le code généré et
+les migrations sont à jour.
+
+Les fonctions qui dépendent d'un LLM ont en plus des \textbf{évaluations sur
+le vrai modèle} (\texttt{dart test -t eval}) : on vérifie que l'assistant
+appelle les bons outils, n'invente pas de fonctionnalité et ne laisse passer
+aucun nom de joueur en clair.
+
+\section{Tests d'UI de bout en bout (Maestro)}
+
+Maestro pilote l'application installée sur un téléphone Android comme le
+ferait un joueur : toucher, saisir du texte, revenir en arrière, vérifier ce
+qui est affiché. Les quatre parcours (\texttt{puissance4\_flutter/.maestro/})
+correspondent aux scénarios de la section~\ref{chap:ux} :
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}lXr@{}}
+\toprule
+Flow & Parcours vérifié & Résultat \\
+\midrule
+01 & Premier lancement en invité, cinq onglets, message d'Amis pour un invité & réussi \\
+02 & Partie Normale contre le bot le plus faible, abandon confirmé, défaite visible dans l'Historique & réussi \\
+03 & Passage en anglais puis retour au français, thème sombre, options de compte de l'invité & réussi \\
+04 & Invité qui joue puis se connecte à son compte existant : ses parties le rejoignent & réussi \\
+\bottomrule
+\end{tabularx}
+\caption{Parcours Maestro joués sur un Samsung Galaxy (Android) avec le
+serveur de développement, 18 octobre 2026.}
+\end{table}
+
+Les sélecteurs sont des expressions régulières bilingues
+(\texttt{"Démarrer|Start"}) : un parcours passe dans les deux langues. Les
+éléments sans texte stable (colonnes du plateau, cartes de bot) portent un
+identifiant de sémantique.
+
+\textbf{Ce que Maestro a trouvé.} Le flow~03 a révélé un vrai défaut d'UX :
+dans les Réglages, toucher la langue ou le thème \textit{déjà choisi} ne
+fermait pas la feuille du bas, et le joueur restait bloqué dessus. Les tests
+de widgets ne l'avaient pas vu, car ils choisissaient toujours une autre
+valeur. Le défaut est corrigé : les choix sont \og basculables \fg{}, et
+retoucher le choix actuel ferme la feuille.
+
+\section{Évaluation heuristique}
+
+Nous avons passé l'application en revue avec les dix heuristiques de
+Nielsen. Le tableau résume les constats et les corrections.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright}p{3.6cm}X@{}}
+\toprule
+Heuristique & Constat et action \\
+\midrule
+Visibilité de l'état & Indicateur Connecté/Hors ligne, statut de tour, compte à rebours, variation d'Elo en fin de partie. \\
+Correspondance avec le monde réel & Vocabulaire du jeu (colonne, pion, abandon) ; le Face à face reproduit la situation \og téléphone sur la table \fg{}. \\
+Contrôle et liberté & Abandon confirmé, annulation des modifications du tableau de bord, retour à l'accueil depuis toute fin de partie. \\
+Cohérence & Un seul écran de jeu, une palette, Material 3. \textit{Corrigé :} la feuille de choix qui ne se fermait pas sur le choix actuel. \\
+Prévention des erreurs & Modes indisponibles désactivés avec la raison ; panneau d'édition qui ne propose que des choix valides. \\
+Reconnaissance plutôt que rappel & Niveaux de bot décrits ; replay avec numéro de coup et commandes lecteur. \\
+Flexibilité & Raccourcis par capteurs (secousse, à plat), défi d'un ami en un toucher, assistant en langage naturel. \\
+Design minimaliste & Trois chiffres et trois modes sur l'accueil ; fonctions avancées dans des onglets. \\
+Aide à la récupération d'erreurs & Messages traduits et explicites ; un coup du bot qui échoue sur le web est retenté toutes les 3~s avec un avis \og connexion perdue \fg{}. \\
+Aide et documentation & Indications contextuelles (\og Pose le téléphone à plat\dots{} \fg{}, \og Secoue pour recommencer \fg{}) et manuel (chapitre~\ref{chap:manuel}). \textit{Limite :} pas d'aide intégrée à l'app. \\
+\bottomrule
+\end{tabularx}
+\caption{Évaluation heuristique (Nielsen).}
+\end{table}
+
+\section{Tests utilisateurs}
+
+\textbf{Protocole.} Cinq participants qui n'ont jamais vu l'application,
+sur un téléphone Android fourni, sans aide. On leur donne cinq tâches
+correspondant aux scénarios : (1)~jouer une partie Normale ; (2)~créer un
+compte en gardant sa progression ; (3)~rejouer la dernière partie et trouver
+le meilleur coup ; (4)~lancer une partie à deux sur le même téléphone ;
+(5)~passer l'application en anglais. On mesure le taux de réussite, le temps
+par tâche et les hésitations (\textit{think aloud}). À la fin, chaque
+participant remplit le questionnaire \textbf{SUS} (\textit{System Usability
+Scale}, 10 questions, score de 0 à 100 ; 68 est la moyenne usuelle).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Tâche & Réussite & Temps moyen & Remarques \\
+\midrule
+1. Partie Normale & \acompleter{x/5} & & \\
+2. Créer un compte & \acompleter{x/5} & & \\
+3. Meilleur coup en replay & \acompleter{x/5} & & \\
+4. Face à face & \acompleter{x/5} & & \\
+5. Anglais & \acompleter{x/5} & & \\
+\midrule
+\textbf{Score SUS moyen} & \multicolumn{3}{c}{\acompleter{score}} \\
+\bottomrule
+\end{tabular}
+\caption{Résultats des tests utilisateurs.}
+\end{table}
+
+\acompleter{les observations principales et les changements faits à la
+suite des tests. Le Face à face est la fonction la plus intéressante à
+observer : un utilisateur qui ne sait pas qu'elle existe la découvre-t-il ?}
+
+%======================================================================
+\chapter{Réalisation technique}
+\label{chap:tech}
+%======================================================================
+
+\section{Architecture d'ensemble}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,fill=blue!6,align=center,font=\small,minimum height=1cm,text width=3.6cm},
+  shared/.style={draw,rounded corners,fill=orange!12,align=center,font=\small,minimum height=1cm,text width=3.3cm},
+  arr/.style={-{Latex[length=2mm]},thick}]
+\node[box] (app) {\textbf{App Flutter}\\MVVM, Riverpod\\TFLite, SQLite (sync)};
+\node[box,right=3.2cm of app] (srv) {\textbf{Serverpod}\\endpoints, streams\\ServerGame, MCP};
+\node[box,right=1.0cm of srv,text width=2.2cm] (db) {\textbf{PostgreSQL}};
+\node[shared,below=1.2cm of $(app)!0.5!(srv)$] (rules) {\textbf{puissance4\_rules}\\règles, MCTS,\\ConnectFourNet};
+\node[box,above=1cm of srv,text width=2.8cm] (llm) {\textbf{Ollama Cloud}\\LLM};
+\node[box,above=1cm of app,text width=2.8cm] (colab) {\textbf{Colab}\\entraînement RL};
+\draw[arr] (app) -- node[above,font=\scriptsize]{client généré} node[below,font=\scriptsize]{HTTP + WebSocket} (srv);
+\draw[arr] (srv) -- (db);
+\draw[arr] (srv) -- (llm);
+\draw[arr,dashed] (colab) -- node[left,font=\scriptsize]{.tflite} (app);
+\draw[arr,dashed] (colab.east) -- node[above,font=\scriptsize]{.tflite} (srv.north west);
+\draw[arr] (rules) -- (app);
+\draw[arr] (rules) -- (srv);
+\end{tikzpicture}
+\caption{Les paquets et leurs échanges. Le paquet partagé est importé tel
+quel par l'app et par le serveur.}
+\end{figure}
+
+Le dépôt est un \textit{workspace} Dart :
+\begin{itemize}
+  \item \texttt{puissance4\_flutter/} --- l'application, organisée en
+    \textbf{MVVM par fonctionnalité} : \texttt{features/<f>/\{model, view,
+    viewmodel\}}. \texttt{model} contient les règles métier et les dépôts
+    (appels au client Serverpod, stockage local), \texttt{view} les widgets,
+    \texttt{viewmodel} les \textit{Notifiers} Riverpod, testables sans monter
+    de widget. \texttt{core/} contient la palette, la l10n et quelques
+    widgets partagés.
+  \item \texttt{puissance4\_server/} --- un groupe d'endpoints par
+    fonctionnalité (\texttt{lib/src/<f>/}).
+  \item \texttt{puissance4\_client/} --- le client généré par Serverpod.
+  \item \texttt{puissance4\_rules/} --- Dart pur, partagé : règles, niveaux
+    de bot, MCTS, réseau de neurones, recherche exacte pour la revue.
+  \item \texttt{packages/assistant\_contracts} et \texttt{assistant\_ui} ---
+    contrats JSON et widgets du tableau de bord.
+  \item \texttt{rl\_training/} --- le notebook d'entraînement.
+\end{itemize}
+
+\section{Un écran de jeu, plusieurs moteurs}
+\label{sec:moteurs}
+
+\textbf{Quoi.} Quatre modes et le replay, mais un seul \texttt{GameScreen}.
+
+\textbf{Comment.} L'écran ne connaît qu'une interface,
+\texttt{GameEngine}. Elle expose un flux de \texttt{GameSnapshot} (plateau,
+joueur au trait, résultat, avis) et quelques actions (jouer une colonne,
+abandonner). Trois implémentations :
+\begin{itemize}
+  \item \texttt{LocalGameEngine} : les règles tournent sur le téléphone.
+    Chaque siège est soit un humain, soit un \texttt{BotBrain}. Normal = un
+    humain et un bot ; Face à face = deux humains.
+  \item \texttt{ServerGameEngine} : le serveur décide de tout (Classé et
+    Multijoueur). Le moteur envoie les coups et suit l'état par un stream.
+  \item \texttt{ReplayGameEngine} : rejoue les coups enregistrés.
+\end{itemize}
+Un mode se lance avec un \texttt{GameLaunch} qui choisit le moteur. Ajouter
+le Face à face n'a demandé aucun changement de l'écran.
+
+\section{Les bots : apprentissage par renforcement}
+
+\textbf{Entraînement.} Le notebook implémente AlphaZero : un réseau résiduel
+(6 blocs de convolutions $3\times3$ à 64 canaux, 448\,535 paramètres) avec une
+tête politique (7 colonnes) et une tête valeur. Il joue contre lui-même en
+s'appuyant sur une MCTS (PUCT, bruit de Dirichlet à la racine), puis apprend
+de ces parties. Le notebook reprend sur Google Drive après une coupure de
+Colab, garde un \textit{snapshot} toutes les 5 itérations et évalue chaque
+snapshot contre des bots simples, contre l'ancien bot heuristique de l'app et
+contre le snapshot précédent (écart d'Elo estimé).
+
+\textbf{Niveaux.} Un niveau = un snapshot, un budget MCTS et une température :
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Niveau & Snapshot & Simulations MCTS & Température & Elo indicatif \\
+\midrule
+Très facile & it000 & 0 & 1 & 400 \\
+Facile & it005 & 0 & 1 & 700 \\
+Moyen & it025 & 0 & 0 & 1100 \\
+Difficile & it050 & 100 & 0 & 1500 \\
+Expert & it100 & 800 & 0 & 1900 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Exécution.} Le modèle est exporté de PyTorch vers Keras, puis
+TensorFlow Lite. Chaque étape vérifie que les sorties restent identiques. Sur
+Android et iOS, \texttt{tflite\_flutter} l'exécute dans un \textit{isolate}
+en arrière-plan, pour que l'interface reste fluide pendant les 800
+simulations de l'Expert. Pour le serveur et le web, sans TFLite, nous avons
+écrit \texttt{ConnectFourNet} : il lit les poids \textbf{directement dans le
+fichier \texttt{.tflite}} et recalcule le réseau en Dart pur avec des
+instructions SIMD (\texttt{Float32x4}). Un test vérifie qu'il donne les mêmes
+sorties que TFLite à $10^{-5}$ près.
+
+\textbf{Garde tactique.} Un réseau peut rater un coup évident. Avant chaque
+coup, \texttt{TacticalGuard} gagne immédiatement si c'est possible, bloque une
+victoire adverse et évite de jouer sous une case qui offre la victoire à
+l'adversaire.
+
+\section{Parties serveur en temps réel}
+
+\textbf{Quoi.} En Classé et en Multijoueur, le serveur est l'arbitre : le
+client ne peut que proposer un coup.
+
+\textbf{Comment.} \texttt{ServerGame} est une machine à états. La base de
+données est la source de vérité : chaque coup verrouille la ligne de la
+partie (\textit{row lock}), vérifie que c'est bien le tour du joueur et que
+le coup est légal, puis l'enregistre. Les clients suivent la partie par un
+stream Serverpod. La présence (connecté, absent) passe par
+\texttt{session.messages}.
+
+\textbf{Pas de partie fantôme.} Une partie n'est créée que quand les deux
+camps sont connus ; une salle Multijoueur n'existe qu'en mémoire tant que le
+stream de l'hôte est ouvert. Toute partie en cours a toujours une échéance
+planifiée : 60~s par coup, 15~s de grâce après une déconnexion. Au démarrage,
+le serveur reprend les échéances en attente. Une partie quittée avant tout
+coup humain finit \og annulée \fg{} et ne compte nulle part.
+
+\textbf{Elo.} En fin de partie Classée : $E = 1/(1+10^{(Elo_{bot} -
+Elo_{joueur})/400})$, puis $Elo' = Elo + 32\,(S - E)$, avec $S$ = 1, 0,5 ou
+0. Chaque variation est enregistrée dans \texttt{EloHistory}. Le bot choisi
+est celui dont l'Elo est le plus proche de celui du joueur.
+
+\section{Authentification et mode invité}
+
+L'authentification utilise le module natif de Serverpod (email et mot de
+passe, sessions JWT), sans Firebase. Le profil de jeu (pseudo, photo, Elo)
+est notre propre modèle \texttt{User}, lié à l'\texttt{AuthUser} du module.
+
+\begin{itemize}
+  \item \textbf{Invité.} \og Continuer sans compte \fg{} crée un
+    \texttt{AuthUser} anonyme dès que le serveur répond. Sans serveur, un
+    profil invité local permet quand même de jouer.
+  \item \textbf{Créer un compte} (US0.2). Le module crée toujours un
+    \textit{nouvel} \texttt{AuthUser} à l'inscription. Nous surchargeons
+    \texttt{finishRegistration} : le compte email est fusionné
+    \textit{dans} l'invité (\texttt{AccountMerger}). Le joueur garde le même
+    identifiant, donc son profil, son Elo, ses parties et son espace de
+    synchronisation, sans aucune migration de données.
+  \item \textbf{Se connecter à un compte existant} (T0.2.3). Cette fois, le
+    compte email est gardé et l'invité disparaît. Ses parties Classé et
+    Multijoueur (\texttt{Player}, \texttt{EloHistory}), ses conversations et
+    son tableau de bord rejoignent le compte. Ses parties Normales sont
+    recopiées dans l'espace de synchronisation du compte (une ligne
+    synchronisée ne peut pas changer d'espace), puis l'espace de l'invité est
+    supprimé. Si la fusion échoue, les copies sont retirées. Côté app, le
+    changement d'identifiant vide la synchronisation et le cache de
+    l'invité, puis recharge tous les écrans pour le compte.
+\end{itemize}
+
+\section{Hors-ligne avec synchronisation}
+
+Les parties Normales sont un modèle \texttt{OfflineMatchResult} déclaré
+\texttt{database: sync}. L'app écrit dans une base SQLite locale ; au retour
+du serveur, \texttt{serverpod\_offline\_sync} fusionne les données avec
+PostgreSQL par CRDT. La synchronisation est déclenchée à chaque
+reconnexion détectée par \texttt{ServerConnectionTracker}, qui se base sur
+le résultat réel des appels au serveur et pas seulement sur l'état du Wi-Fi.
+
+\section{Revue de partie et assistant}
+
+\textbf{Revue.} Pour chaque position, une recherche négamax exacte
+(\texttt{MoveAnalysis}) calcule le meilleur coup. Le serveur demande ensuite à
+un LLM de l'expliquer, dans la langue du joueur. Les explications sont mises
+en cache par position et par langue, et limitées par heure et par joueur.
+
+\textbf{Assistant (E16).} L'onglet Stats contient un tableau de bord
+composable : chiffres clés, tableaux, graphiques, tableaux croisés, carte de
+chaleur du plateau, export PDF ou CSV. On peut le modifier à la main ou le
+demander à l'assistant (\og ajoute un graphique de mon taux de victoire
+contre l'Expert \fg{}). L'assistant appelle des outils MCP qui tournent dans
+Serverpod. Ces outils sont \textbf{liés au joueur authentifié} : aucun ne
+prend d'identifiant de joueur en argument, donc le LLM ne peut pas lire les
+données d'un autre. Un filtre de confidentialité remplace les noms des
+autres joueurs par des jetons (\texttt{[Player:1]}) avant l'envoi au LLM, et
+les rétablit dans la réponse affichée.
+
+\begin{figure}[H]
+\centering
+\phone{12_ranked_result.png}{Fin de partie Classée}\hfill
+\phone{14_multi_game.png}{Multijoueur en temps réel}\hfill
+\phone{17_friends_qr.png}{Ajout d'ami par QR code}\hfill
+\phone{22_assistant_prompt.png}{Assistant}
+\caption{Les fonctions serveur : Classé, Multijoueur, amis, assistant.}
+\end{figure}
+
+\section{Gestion des erreurs et des exceptions}
+
+\begin{itemize}
+  \item \textbf{Exceptions typées côté serveur.} Les erreurs métier sont des
+    exceptions sérialisables portant un code (\texttt{GameException},
+    \texttt{FriendsException}, \texttt{ProfileUpdateException}\dots). Le
+    client les reçoit telles quelles et les traduit ; aucun texte n'est
+    produit côté serveur.
+  \item \textbf{Réseau.} Les erreurs réseau sont distinguées des erreurs
+    métier. Un appel qui échoue faute de serveur fait passer l'app en
+    \og Hors ligne \fg{} et la synchronisation reprend toute seule. Les
+    streams de partie se reconnectent pendant le délai de grâce.
+  \item \textbf{Intégrité.} Le serveur revalide chaque coup ; les
+    opérations à plusieurs étapes (fin de partie et Elo, fusion de comptes)
+    sont dans une transaction ; les tâches planifiées sont idempotentes.
+  \item \textbf{LLM.} Délai maximal, limite d'appels par heure, erreurs
+    remontées sous forme de codes traduits, et journal des erreurs d'outils
+    inattendues.
+\end{itemize}
+
+\section{Intégration et déploiement continus}
+
+Une \textit{pull request} vers \texttt{develop} ou \texttt{production} lance
+le formatage, l'analyse statique stricte, la vérification du code généré et
+des migrations, et tous les tests. Une fusion dans \texttt{production}
+construit l'application web et un APK signé, déploie le serveur sur
+Serverpod Cloud et publie l'APK comme \textit{release} GitHub.
+
+%======================================================================
+\chapter{Problèmes rencontrés et solutions}
+\label{chap:pb}
+%======================================================================
+
+\begin{description}[style=nextline]
+  \item[La synchronisation hors-ligne perdait les données sans erreur]
+    Les parties Normales n'arrivaient jamais sur le serveur. Le module
+    n'acceptait que les espaces dont l'identifiant est celui de
+    l'utilisateur authentifié ; avec un identifiant local, il ignorait tout
+    en silence. \textit{Solution :} ouvrir la session de synchronisation
+    avec \texttt{persistentUserId = authUserId}, et donc créer un invité
+    anonyme sur le serveur dès que possible.
+  \item[Garder la progression d'un invité qui crée un compte]
+    Le module crée toujours un nouvel utilisateur à l'inscription.
+    \textit{Solution :} surcharger l'endpoint et fusionner le compte email
+    dans l'invité, plutôt que l'inverse : aucune donnée à migrer.
+  \item[Fusionner un invité dans un compte existant]
+    Le module refuse d'émettre un jeton pour un autre utilisateur que
+    l'appelant, et une ligne synchronisée ne peut pas changer d'espace.
+    \textit{Solution :} émettre le jeton du compte après la fusion, recopier
+    les parties Normales dans l'espace du compte, avec une compensation en
+    cas d'échec. En test, la base de synchronisation est cachée derrière le
+    proxy de test : les écritures passent par une session interne.
+  \item[Le réseau de neurones sur le serveur et le web]
+    TFLite n'existe pas côté serveur ni dans le navigateur.
+    \textit{Solution :} \texttt{ConnectFourNet}, qui relit les poids dans le
+    \texttt{.tflite} et recalcule le réseau en Dart pur, validé par un test
+    de parité.
+  \item[Parties fantômes]
+    Des parties restaient \og en cours \fg{} pour toujours après une
+    déconnexion ou un redémarrage. \textit{Solution :} ne créer une partie
+    qu'avec ses deux camps, toujours planifier une échéance, et reprendre
+    les échéances au démarrage.
+  \item[Le bot gelait l'interface]
+    800 simulations MCTS sur le fil de l'UI bloquaient l'écran.
+    \textit{Solution :} un \textit{isolate} en arrière-plan sur mobile ; le
+    serveur joue pour le navigateur.
+  \item[Secousses et position à plat trop sensibles]
+    Un choc relançait une partie ; le Face à face clignotait.
+    \textit{Solution :} plusieurs pics dans une fenêtre d'une seconde pour la
+    secousse, et une hystérésis (10° pendant 0,7~s, 20° pour sortir) pour la
+    position à plat.
+  \item[Un libellé que le module ne laisse pas traduire]
+    Le champ mot de passe de l'écran de connexion du module ignore la
+    traduction fournie. \textit{Solution :} aucune possible sans modifier le
+    module ; documenté comme bug connu (annexe~\ref{app:bugs}).
+\end{description}
+
+%======================================================================
+\chapter{Conclusion}
+\label{chap:conclusion}
+%======================================================================
+
+\section{Conclusion technique}
+
+L'application remplit le cahier des charges et va au-delà : les extensions
+prévues comme optionnelles (mode invité, Multijoueur, revue par IA) sont
+toutes livrées, et nous avons ajouté les amis et l'assistant. Les choix
+structurants ont tenu : un paquet de règles partagé, un seul écran de jeu
+avec des moteurs interchangeables, et un serveur arbitre qui garde la base
+de données comme source de vérité. Serverpod nous a permis d'écrire tout le
+projet en Dart, du réseau de neurones au temps réel. Sa génération de code
+(modèles, client, migrations) a évité une grande partie du code répétitif.
+
+\section{Autocritique}
+
+\paragraph{Points forts}
+\begin{itemize}
+  \item Architecture claire et respectée partout : MVVM par fonctionnalité,
+    vues sans logique, viewmodels testés sans widget.
+  \item Logique de jeu partagée entre app et serveur : une seule
+    implémentation des règles et des bots, testée une seule fois.
+  \item Robustesse du temps réel : verrous, échéances, reprise au
+    démarrage, tests des cas de déconnexion.
+  \item Couverture de tests élevée (354 tests, 4 parcours Maestro), CI
+    stricte, aucune erreur d'analyse statique.
+  \item Internationalisation et thème traités comme un système, pas écran
+    par écran.
+\end{itemize}
+
+\paragraph{Points faibles}
+\begin{itemize}
+  \item \textbf{Périmètre très large} pour la durée du projet. Les amis et
+    l'assistant ont pris du temps qui aurait pu servir à des tests
+    utilisateurs plus tôt.
+  \item \textbf{Dépendance à un module expérimental}
+    (\texttt{serverpod\_offline\_sync}, version 0.0.x) : sa limite
+    (utilisateur authentifié obligatoire) a dicté une partie de la
+    conception de l'invité.
+  \item \textbf{Composants en mémoire} (planificateur, salles, présence) :
+    le serveur ne peut tourner que sur une seule instance tant qu'ils ne
+    sont pas remplacés par Redis.
+  \item \textbf{Tests Maestro hors CI} : ils demandent un appareil et le
+    serveur, et ne tournent qu'à la main.
+  \item \textbf{Quelques fichiers longs} (\texttt{ServerGame},
+    \texttt{FriendsEndpoint}) qui mériteraient d'être découpés.
+  \item \textbf{Fusion d'un invité dans un compte} : l'Elo de l'invité est
+    perdu (on garde celui du compte), et seules ses parties Normales déjà
+    synchronisées sont reprises.
+\end{itemize}
+
+%======================================================================
+\chapter{Manuel d'utilisateur}
+\label{chap:manuel}
+%======================================================================
+
+\section{Installation}
+
+\begin{itemize}
+  \item \textbf{Android} : télécharger l'APK de la dernière
+    \textit{release} (\url{https://github.com/loiclavorelM/puissance4/releases/latest})
+    et l'installer (autoriser l'installation depuis cette source).
+  \item \textbf{Navigateur} : ouvrir \url{https://puissance4.serverpod.space/}.
+    Sur le web, le Face à face est toujours proposé et les bots jouent sur
+    le serveur.
+\end{itemize}
+
+\section{Premiers pas}
+
+Au premier lancement, deux choix : \textbf{Se connecter} avec un email et un
+mot de passe (ou \og S'inscrire \fg{} : un code de vérification est envoyé
+par email), ou \textbf{Continuer sans compte} pour jouer tout de suite en
+invité. Un invité peut plus tard, dans \textbf{Réglages}, \og Créer un
+compte \fg{} (sa progression est gardée) ou \og Se connecter à mon
+compte \fg{} (ses parties rejoignent un compte existant).
+
+\begin{figure}[H]
+\centering
+\phone{01_home_guest.png}{Accueil en invité}\hfill
+\phone{02_settings_guest.png}{Réglages de l'invité}\hfill
+\phone{08_history.png}{Historique}\hfill
+\phone{28_leaderboard.png}{Classement}
+\end{figure}
+
+\section{Jouer}
+
+L'écran \textbf{Jouer} affiche le pseudo, l'Elo, le nombre de parties et de
+victoires, puis les modes. Dans une partie, touchez une colonne pour y faire
+tomber un pion. Le but : aligner quatre pions horizontalement,
+verticalement ou en diagonale.
+
+\begin{description}[style=nextline]
+  \item[Normal] Choisissez l'un des cinq niveaux puis \og Démarrer \fg{}.
+    Fonctionne sans connexion ; les parties sont envoyées au serveur au
+    retour du réseau. \textbf{Secouez le téléphone} pour arrêter la partie
+    (elle compte comme un abandon si vous avez joué) ou pour en relancer une
+    sur l'écran de fin.
+  \item[Classé] Demande une connexion. Le serveur choisit le bot le plus
+    proche de votre Elo. Victoire, nul ou défaite modifient votre Elo. Vous
+    avez 60~s par coup.
+  \item[Multijoueur] \og Créer une partie \fg{} affiche un code de 6
+    caractères à donner à votre adversaire, qui le saisit dans
+    \og Rejoindre \fg{}. Vous pouvez aussi rejoindre une salle ouverte de la
+    liste, ou défier un ami depuis l'onglet Amis.
+  \item[Face à face] \textbf{Posez le téléphone à plat} sur une table : la
+    carte apparaît. Deux joueurs jouent à tour de rôle sur le même écran.
+    Rien n'est enregistré.
+\end{description}
+
+\textbf{Abandonner} : bouton sous le plateau, avec confirmation.
+
+\section{Historique, replay et revue}
+
+L'onglet \textbf{Historique} liste vos parties (filtrables par mode). Touchez
+une partie pour la rejouer : avancez coup par coup ou lancez la lecture. Pour
+chaque coup, l'app indique la colonne que l'Expert aurait jouée et, sur
+demande, une explication en langage naturel (connexion requise).
+
+\section{Classement et amis}
+
+L'onglet \textbf{Classement} montre le classement global par Elo, ou celui de
+vos amis, avec votre position mise en évidence. Dans \textbf{Amis}, ajoutez
+quelqu'un par son pseudo, par son code ami, en scannant son \textbf{QR code},
+ou en \textbf{secouant vos deux téléphones en même temps}. Vous voyez qui est
+en ligne, vous pouvez défier un ami en un toucher et consulter vos
+confrontations (onglet Rivalités). Les amis demandent un compte.
+
+\section{Statistiques et assistant}
+
+L'onglet \textbf{Stats} est votre tableau de bord. Ajoutez, modifiez,
+renommez ou retirez des widgets ; chaque widget s'exporte en PDF ou en CSV
+(menu \og \dots{} \fg{}). Le bouton \textbf{Assistant} ouvre un chat : demandez
+une statistique ou un graphique en une phrase, puis épinglez la réponse au
+tableau de bord. Connexion requise.
+
+\section{Réglages}
+
+Modifier le pseudo et la photo de profil (caméra ou galerie), choisir la
+langue (français ou anglais) et le thème (Système, Clair, Sombre), créer un
+compte ou se connecter (invité), se déconnecter. Un invité qui se déconnecte
+perd sa progression : l'app le prévient.
+
+%======================================================================
+\appendix
+%======================================================================
+
+\chapter{Cahier des charges original}
+
+Le cahier des charges validé en semaine~4 est joint au dossier
+(\texttt{cahier-des-charges.tex}, compilé dans
+\texttt{cahier-des-charges.pdf}). Ses principaux écarts avec le produit livré
+sont listés dans l'annexe~\ref{app:planning}.
+
+\IfFileExists{cahier-des-charges.pdf}{%
+  \includepdf[pages=-,scale=0.9,pagecommand={}]{cahier-des-charges.pdf}}{}
+
+\chapter{Planning avant / après}
+\label{app:planning}
+
+\paragraph{Avant.} Le cahier des charges fixait un ordre plutôt que des
+dates : d'abord le socle demandé par le cours (authentification, profil,
+jeu, bots, classement, historique, l10n, CI, dossier de hackathon), ensuite
+les extensions optionnelles (mode invité, Multijoueur, revue par IA).
+
+\paragraph{Après.} Le tableau suit l'historique Git réel.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Période & Réalisé \\
+\midrule
+17--21 sept. & Monorepo Serverpod, modèles, authentification, spike \texttt{offline\_sync}, navigation à onglets. \\
+22--25 sept. & Historique, Classement, Réglages, cache local et mises à jour en direct ; Normal, puis Classé, Multijoueur et replay sur un écran de jeu commun. \\
+1--4 oct. & Robustesse des parties serveur ; Serverpod Cloud, CI/CD, flavors Android ; revue par LLM ; lobby Multijoueur ; capteurs (secousse, à plat, Face à face) ; traduction anglaise ; photo de profil ; invité qui crée un compte. \\
+6 oct. & Amis (demandes, présence, défis, QR code, secousse simultanée, rivalités) ; thème clair. \\
+9 oct. & Assistant et tableau de bord (contrats, outils MCP, orchestrateur, filtre de confidentialité, évaluations). \\
+12--13 oct. & Tous les bots sur les réseaux RL ; README et vidéo du hackathon ; export PDF/CSV, tableaux croisés ; bots du web joués par le serveur. \\
+14 oct. & Soumission au Serverpod Hackathon. \\
+18 oct. & Invité qui se connecte à un compte existant (T0.2.3) ; tests Maestro. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Écarts par rapport au cahier des charges.}
+\begin{itemize}
+  \item \textbf{Ajouté} : amis (E15) et assistant / tableau de bord (E16),
+    hors cahier des charges.
+  \item \textbf{Remplacé} : la pause automatique \og posé à plat \fg{} est
+    devenue le mode Face à face, plus utile ; trois niveaux de bot sont
+    devenus cinq, tous des réseaux RL (plus de bot heuristique).
+  \item \textbf{Abandonné} : la connexion Google (pas d'identifiants OAuth),
+    le téléchargement des modèles (ils sont embarqués pour jouer hors-ligne
+    dès l'installation), l'Elo en Multijoueur, les puzzles entre amis.
+\end{itemize}
+
+\chapter{Bugs et limites connus}
+\label{app:bugs}
+
+\begin{itemize}
+  \item Sur l'écran de connexion, le champ mot de passe reste libellé
+    \og Password \fg{} en français : le formulaire du module
+    \texttt{serverpod\_auth\_idp\_flutter} n'utilise pas la traduction
+    fournie (toujours le cas en 4.0.4).
+  \item Un invité \textit{local} (jamais connecté au serveur) ne peut pas
+    synchroniser ses parties ; elles ne remontent qu'une fois la session
+    anonyme ouverte.
+  \item Quand un invité se connecte à un compte existant, son Elo est perdu
+    (celui du compte est gardé) et ses parties Normales pas encore
+    synchronisées restent sur l'ancien espace.
+  \item Planificateur, salles Multijoueur, présence et appariement par
+    secousse sont en mémoire : pas de déploiement sur plusieurs instances
+    sans Redis.
+  \item Les explications de coups et l'assistant demandent une connexion et
+    dépendent de la disponibilité d'Ollama Cloud.
+  \item Les tests Maestro ne tournent pas dans la CI.
+\end{itemize}
+
+\chapter{Dépendances}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Paquet & Usage \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Application Flutter}} \\
+\texttt{flutter\_riverpod} & état et injection de dépendances (viewmodels) \\
+\texttt{flutter\_localizations}, \texttt{intl} & traductions FR/EN \\
+\texttt{serverpod\_flutter}, \texttt{serverpod\_client} & client généré, connexion au serveur \\
+\texttt{serverpod\_auth\_idp\_flutter} & écrans et contrôleurs d'authentification \\
+\texttt{serverpod\_offline\_sync\_client} & base SQLite synchronisée \\
+\texttt{tflite\_flutter} & exécution des réseaux RL sur le téléphone \\
+\texttt{sensors\_plus} & accéléromètre (secousse, position à plat) \\
+\texttt{image\_picker}, \texttt{image} & photo de profil (caméra, galerie), redimensionnement \\
+\texttt{mobile\_scanner}, \texttt{qr\_flutter} & scanner et afficher un QR code ami \\
+\texttt{connectivity\_plus} & état du réseau \\
+\texttt{shared\_preferences}, \texttt{flutter\_secure\_storage} & préférences, jetons de session \\
+\texttt{path\_provider}, \texttt{path} & emplacement de la base locale \\
+\texttt{google\_fonts} & typographie \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Serveur}} \\
+\texttt{serverpod} 4.0.3 & framework, ORM PostgreSQL, streams, tâches planifiées \\
+\texttt{serverpod\_auth\_idp\_server}, \texttt{serverpod\_auth\_core\_server} & authentification email, invités, JWT, fusion de comptes \\
+\texttt{serverpod\_cloud\_storage} & stockage des photos de profil \\
+\texttt{serverpod\_offline\_sync\_server} & synchronisation CRDT \\
+\texttt{mcp\_dart} & serveur MCP de l'assistant \\
+\texttt{serverpod\_test}, \texttt{test} & tests d'intégration \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Hors application}} \\
+PyTorch, TensorFlow / TFLite (Colab) & entraînement et export des réseaux \\
+Maestro & tests d'UI de bout en bout \\
+Ollama Cloud (\texttt{gpt-oss:120b}) & LLM des explications et de l'assistant \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Aides extérieures}
+
+\begin{itemize}
+  \item Documentation officielle de Flutter, de Riverpod et de Serverpod
+    (\url{https://docs.serverpod.dev}), et le README de
+    \texttt{serverpod\_offline\_sync}.
+  \item D.~Silver et al., \textit{A general reinforcement learning algorithm
+    that masters chess, shogi, and Go through self-play}, Science, 2018
+    (AlphaZero), pour l'entraînement des bots.
+  \item J.~Nielsen, \textit{10 Usability Heuristics for User Interface
+    Design}, et J.~Brooke, \textit{SUS: A quick and dirty usability scale},
+    1996, pour l'évaluation.
+  \item Spécification du \textit{Model Context Protocol}
+    (\url{https://modelcontextprotocol.io}).
+  \item \textbf{Assistant de programmation IA} : Claude Code (Anthropic) a
+    été utilisé pendant le développement, pour écrire et relire du code, des
+    tests et de la documentation, dont une partie de ce rapport. Le code a
+    été relu, testé et intégré par l'équipe.
+  \item \acompleter{autres sources consultées (articles, discussions avec
+    d'autres étudiants, etc.)}
+\end{itemize}
+
+\end{document}

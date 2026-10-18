@@ -1,0 +1,446 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+% Couleurs de l'application (AppPalette, thème sombre).
+\definecolor{night}{HTML}{0D1021}
+\definecolor{card}{HTML}{1A1F3D}
+\definecolor{coral}{HTML}{E0533D}
+\definecolor{gold}{HTML}{F5C518}
+\definecolor{mint}{HTML}{2EC4A0}
+
+\usetheme{default}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{frametitle}{fg=white,bg=night}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=gold}
+\setbeamercolor{structure}{fg=coral}
+\setbeamercolor{block title}{fg=white,bg=card}
+\setbeamercolor{block body}{bg=night!5}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=1em]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}}
+\setbeamertemplate{footline}{%
+  \hfill{\scriptsize\color{gray}\insertframenumber/\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+
+% Capture de téléphone avec légende (hauteur fixe).
+\newcommand{\shot}[3][0.62\textheight]{%
+  \begin{minipage}[t]{0.23\textwidth}\centering
+    \includegraphics[height=#1]{figures/#2}\\[1pt]
+    {\scriptsize #3}
+  \end{minipage}}
+
+% Critère du cours traité par la diapositive.
+\newcommand{\critere}[1]{{\par\raggedleft\scriptsize\color{coral}\textbf{Critère :} #1\par}}
+
+\title{\textbf{Puissance 4 RL}}
+\subtitle{Des bots entraînés par renforcement, un téléphone qui comprend où il est}
+\author{Loïc Lavorel \and [Nom Prénom du/de la partenaire]}
+\date{Advanced Mobile Applications --- HES-SO, 2026}
+
+\begin{document}
+
+%----------------------------------------------------------------------
+{\setbeamercolor{background canvas}{bg=night}
+\begin{frame}[plain]
+  \begin{columns}[c]
+    \column{0.6\textwidth}
+      {\color{white}\Huge\bfseries Puissance 4 RL}\\[6pt]
+      {\color{gold}\large Des bots entraînés par renforcement,\\un téléphone qui comprend où il est}\\[18pt]
+      {\color{white}\small Loïc Lavorel \quad [Nom Prénom du/de la partenaire]}\\[4pt]
+      {\color{white!70!night}\scriptsize Advanced Mobile Applications --- HES-SO, 2026\\
+      Flutter $\cdot$ Serverpod $\cdot$ AlphaZero}
+    \column{0.3\textwidth}\centering
+      \includegraphics[height=0.8\textheight]{figures/00_home.png}
+  \end{columns}
+\end{frame}}
+
+%----------------------------------------------------------------------
+\begin{frame}{L'idée}
+  \critere{Idée, conception, originalité}
+  \vspace{4pt}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{block}{Le problème}
+        Les apps de Puissance 4 proposent :
+        \begin{itemize}
+          \item un bot aléatoire \textit{ou} un solveur imbattable ;
+          \item une connexion obligatoire ;
+          \item aucune explication de la défaite.
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{Notre réponse}
+        \begin{itemize}
+          \item \textbf{5 bots que nous avons entraînés} (AlphaZero), du
+                débutant à l'Expert, \textbf{hors-ligne}
+          \item un \textbf{Classé anti-triche} : le serveur joue et valide
+          \item un \textbf{coach LLM} qui explique le meilleur coup
+          \item une app \textbf{context-aware} : posée à plat, secouée,
+                hors réseau
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{6pt}
+  \centering\small Soumise au \textbf{Serverpod Hackathon 2026} ---
+  backend 100\,\% Serverpod, tout en Dart.
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Démonstration}
+  \critere{Présentation, démo}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{enumerate}
+        \item Continuer sans compte, partie \textbf{Normale} contre l'Expert
+              (mode avion)
+        \item \textbf{Secouer} pour arrêter, puis relancer
+        \item \textbf{Poser à plat} : le Face à face apparaît
+        \item \textbf{Classé} : le serveur joue, l'Elo change
+        \item \textbf{Replay} : meilleur coup expliqué par le LLM
+        \item \textbf{Multijoueur} téléphone contre navigateur
+        \item \textbf{Assistant} : \og ajoute mon taux de victoire par mode \fg{}
+        \item Passer en anglais, thème clair
+      \end{enumerate}
+      \vspace{4pt}
+      {\scriptsize Vidéo de secours : \url{https://youtu.be/ldzXRch4qyI}\\
+      Web : \url{https://puissance4.serverpod.space/}}
+    \column{0.4\textwidth}\centering
+      \includegraphics[height=0.72\textheight]{figures/06_normal_expert_game.png}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Quatre modes, un seul écran de jeu}
+  \critere{Qualité et volume de travail}
+  \vspace{2pt}
+  \centering
+  \shot[0.5\textheight]{05_normal_levels.png}{\textbf{Normal} --- bot sur le téléphone}\hfill
+  \shot[0.5\textheight]{11_ranked_game.png}{\textbf{Classé} --- bot joué par le serveur}\hfill
+  \shot[0.5\textheight]{14_multi_game.png}{\textbf{Multijoueur} --- temps réel}\hfill
+  \shot[0.5\textheight]{29_face_to_face.png}{\textbf{Face à face} --- un téléphone}
+  \vspace{4pt}
+
+  \small Plus : replay et revue, classement, historique, amis (QR, secousse),
+  tableau de bord et assistant, invité, FR/EN, thème clair/sombre.
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Context-aware : le contexte physique change l'app}
+  \critere{Capteurs, context-aware}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+      \begin{itemize}\small
+        \item \textbf{Posé à plat} (accéléromètre) : $< 10°$ pendant 0,7~s
+              $\Rightarrow$ le mode \textbf{Face à face} apparaît ;
+              $> 20°$ pour sortir (hystérésis, pas de clignotement)
+        \item \textbf{Secousse} : plusieurs pics en 1~s arrêtent ou relancent
+              une partie Normale --- jamais en Classé (on n'efface pas une
+              défaite)
+        \item \textbf{Deux téléphones secoués ensemble} $\Rightarrow$ amis
+        \item \textbf{Caméra} : photo de profil, QR code ami
+        \item \textbf{Réseau} : hors ligne, les modes serveur sont grisés et
+              les parties sont synchronisées au retour
+      \end{itemize}
+    \column{0.46\textwidth}\centering
+      \shot[0.55\textheight]{32_home_upright.png}{Tenu}\hspace{4pt}
+      \shot[0.55\textheight]{29_face_to_face.png}{Posé à plat}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Méthodes de design}
+  \critere{Maquettes, scénarios, personas}
+  \begin{columns}[T]
+    \column{0.36\textwidth}\centering
+      \includegraphics[height=0.55\textheight]{figures/maquette-2.png}\hspace{3pt}
+      \includegraphics[height=0.55\textheight]{figures/00_home.png}\\[2pt]
+      {\scriptsize Maquette $\rightarrow$ écran livré}
+    \column{0.62\textwidth}
+      \textbf{8 maquettes} avant le code : identité (bleu nuit, un accent
+      corail), navigation par onglets.\\[4pt]
+      \textbf{Personas} $\rightarrow$ décisions :
+      \begin{itemize}\small
+        \item \textit{Léa, pendulaire, sans réseau} $\rightarrow$ invité, bots
+              hors-ligne, synchro
+        \item \textit{Karim, compétiteur} $\rightarrow$ Classé anti-triche,
+              Elo, revue
+        \item \textit{Famille au café} $\rightarrow$ Face à face posé à plat
+        \item \textit{Sofia, anglophone} $\rightarrow$ FR/EN complet
+      \end{itemize}
+      \textbf{Scénarios} : première partie en 10~s ; garder sa progression ;
+      comprendre une défaite ; défier un ami ; jouer à deux.
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Qualité de l'interface et de l'interaction}
+  \critere{Interface, interaction, utilisabilité}
+  \begin{columns}[T]
+    \column{0.6\textwidth}
+      \begin{itemize}
+        \item \textbf{Cohérence} : un écran de jeu pour tous les modes, une
+              palette (\texttt{AppPalette}), Material~3
+        \item \textbf{Feedback} : pion animé, \og Expert réfléchit\dots \fg{},
+              compte à rebours, \og Victoire ! +16 \fg{}
+        \item \textbf{Prévention des erreurs} : abandon confirmé, modes
+              indisponibles grisés avec la raison, invité prévenu avant de
+              perdre sa progression
+        \item \textbf{Charge cognitive faible} : un seul choix au démarrage,
+              3 chiffres et les modes sur l'accueil
+        \item \textbf{2 langues} (330 clés FR + EN, l10n Flutter), thème clair
+              ou sombre
+      \end{itemize}
+    \column{0.38\textwidth}\centering
+      \shot[0.6\textheight]{09_review_llm.png}{Revue}\hspace{4pt}
+      \shot[0.6\textheight]{30_settings_fr_light.png}{Thème clair}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Les bots : notre AlphaZero}
+  \critere{Originalité, technique}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{itemize}\small
+        \item Réseau résiduel, 6 blocs $\times$ 64 canaux, 448k paramètres,
+              têtes politique + valeur
+        \item \textit{Self-play} guidé par MCTS sur Colab, évaluation contre
+              les snapshots précédents
+        \item Export PyTorch $\rightarrow$ Keras $\rightarrow$ \textbf{TFLite},
+              sorties vérifiées à chaque étape
+        \item \textbf{Téléphone} : TFLite dans un isolate, hors-ligne
+        \item \textbf{Serveur et web} : \texttt{ConnectFourNet}, le réseau en
+              Dart pur, poids lus dans le \texttt{.tflite}
+              (= TFLite à $10^{-5}$)
+        \item \textbf{Garde tactique} : gagne, bloque, ne donne jamais la
+              victoire
+      \end{itemize}
+    \column{0.47\textwidth}
+      \small\centering
+      \begin{tabular}{@{}lccr@{}}
+        \toprule
+        Niveau & Snap. & MCTS & Elo \\
+        \midrule
+        Très facile & 0 & 0 & 400 \\
+        Facile & 5 & 0 & 700 \\
+        Moyen & 25 & 0 & 1100 \\
+        Difficile & 50 & 100 & 1500 \\
+        Expert & 100 & 800 & 1900 \\
+        \bottomrule
+      \end{tabular}\\[6pt]
+      {\scriptsize Un niveau = un snapshot, un budget MCTS, une température.}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Architecture}
+  \critere{Code : qualité}
+  \vspace{2pt}
+  \centering
+  \begin{tikzpicture}[
+    box/.style={draw,rounded corners,fill=card!8,align=center,font=\scriptsize,minimum height=1cm,text width=3.6cm},
+    shared/.style={box,fill=coral!15},
+    arr/.style={-{Latex[length=2mm]},thick}]
+    \node[box] (app) at (0,0) {\textbf{App Flutter}\\MVVM, Riverpod\\TFLite, SQLite synchronisée};
+    \node[box] (srv) at (6.4,0) {\textbf{Serverpod}\\endpoints, streams\\ServerGame, MCP};
+    \node[box,text width=2cm] (db) at (10.2,0) {\textbf{PostgreSQL}};
+    \node[shared] (rules) at (3.2,-1.9) {\textbf{puissance4\_rules}\\règles, MCTS, réseau};
+    \draw[arr] (app) -- node[above,font=\tiny]{client généré} node[below,font=\tiny]{HTTP + WebSocket} (srv);
+    \draw[arr] (srv) -- (db);
+    \draw[arr] (rules) -- (app);
+    \draw[arr] (rules) -- (srv);
+  \end{tikzpicture}
+  \vspace{6pt}
+  \begin{itemize}\small
+    \item \textbf{Un écran, des moteurs} : \texttt{GameScreen} ne lit qu'un
+          \texttt{GameSnapshot} --- \texttt{LocalGameEngine},
+          \texttt{ServerGameEngine}, \texttt{ReplayGameEngine}
+    \item \textbf{Serverpod partout} : modèles YAML $\rightarrow$ ORM, migrations,
+          client typé ; auth native (JWT), streams, stockage, tâches
+          planifiées, \texttt{offline\_sync}, Serverpod Cloud
+  \end{itemize}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Temps réel et invité}
+  \critere{Code : gestion des erreurs}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{block}{Parties serveur sans fantôme}
+        \small
+        \begin{itemize}
+          \item La base est la source de vérité, verrou par coup
+          \item Toujours une échéance : 60~s par coup, 15~s de grâce
+          \item Reprise des échéances au démarrage du serveur
+          \item Partie quittée avant tout coup $\Rightarrow$ annulée
+          \item Elo : $Elo' = Elo + 32(S - E)$
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{Invité, hors-ligne, comptes}
+        \small
+        \begin{itemize}
+          \item Invité = \texttt{AuthUser} anonyme ; parties Normales en
+                \texttt{database: sync} (CRDT)
+          \item \textbf{Créer un compte} : l'email est fusionné
+                \textit{dans} l'invité, rien à migrer
+          \item \textbf{Se connecter à son compte} : les parties de
+                l'invité rejoignent le compte, les parties hors-ligne sont
+                recopiées dans son espace
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{4pt}
+  {\small \textbf{Erreurs} : exceptions typées à code (\texttt{GameException}\dots)
+  traduites côté client, réseau distingué du métier, transactions,
+  tâches idempotentes, LLM limité et borné dans le temps.}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Coach LLM et assistant MCP}
+  \critere{Originalité}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{itemize}\small
+        \item \textbf{Revue} : recherche négamax exacte du meilleur coup,
+              puis un LLM l'explique dans la langue du joueur (cache par
+              position, limite par heure)
+        \item \textbf{Assistant} : \og ajoute un graphique de mon taux de
+              victoire contre l'Expert \fg{} $\rightarrow$ le LLM appelle des
+              outils \textbf{MCP} dans Serverpod
+        \item Outils \textbf{liés au joueur connecté} : aucun
+              \texttt{userId} en argument
+        \item \textbf{Confidentialité} : les noms des autres joueurs sont
+              remplacés par des jetons avant le LLM
+        \item Tableaux croisés, carte de chaleur, export PDF / CSV
+      \end{itemize}
+    \column{0.43\textwidth}\centering
+      \shot[0.6\textheight]{22_assistant_prompt.png}{Assistant}\hspace{4pt}
+      \shot[0.6\textheight]{21_stats_dashboard.png}{Tableau de bord}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Comment nous avons évalué}
+  \critere{Critères d'évaluation, usabilité, UX}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+      \textbf{Tests automatisés : 354, tous verts}\\[2pt]
+      {\scriptsize
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        règles, MCTS, parité réseau & 35 \\
+        serveur (PostgreSQL embarqué) & 155 \\
+        app (widgets, viewmodels) & 101 \\
+        assistant (contrats + UI) & 63 \\
+        \bottomrule
+      \end{tabular}}\\[4pt]
+      {\small + évaluations sur le vrai LLM, CI sur chaque PR}\\[6pt]
+      \textbf{Évaluation heuristique} (Nielsen, 10 critères)
+    \column{0.5\textwidth}
+      \textbf{Tests d'UI Maestro, sur un vrai téléphone}
+      \begin{itemize}\small
+        \item 4 parcours : invité, partie + abandon + historique, langue et
+              thème, invité $\rightarrow$ compte existant
+        \item \textbf{Ont trouvé un vrai bug d'UX} : retoucher le choix actuel
+              ne fermait pas la feuille des Réglages --- corrigé
+      \end{itemize}
+      \textbf{Tests utilisateurs}
+      \begin{itemize}\small
+        \item 5 participants, 5 tâches, \textit{think aloud}, questionnaire SUS
+        \item {\color{orange!75!black}\itshape [À compléter : réussite, SUS moyen]}
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Problèmes rencontrés}
+  \critere{Technique}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries}p{4.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Problème & Solution \\
+    \midrule
+    Synchro hors-ligne qui perdait tout, sans erreur & \texttt{persistentUserId = authUserId}, donc un invité anonyme côté serveur \\
+    Pas de TFLite sur le serveur ni le web & Réseau réécrit en Dart pur, test de parité avec TFLite \\
+    Parties \og en cours \fg{} pour toujours & Échéance toujours planifiée, reprise au démarrage \\
+    800 simulations figeaient l'UI & Isolate sur mobile, serveur pour le web \\
+    Secousse et \og à plat \fg{} trop sensibles & Plusieurs pics en 1~s ; hystérésis 10° / 20° \\
+    Garder la progression d'un invité & Fusion de comptes Serverpod, copie des parties synchronisées \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Autocritique}
+  \critere{Code : qualité}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{block}{\color{mint}+ Points forts}
+        \small
+        \begin{itemize}
+          \item MVVM respecté partout, viewmodels testés sans widget
+          \item Règles et bots partagés app / serveur
+          \item Temps réel robuste et testé (déconnexion, redémarrage)
+          \item l10n et thème traités comme un système
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{\color{coral}-- Points faibles}
+        \small
+        \begin{itemize}
+          \item Périmètre très large : les tests utilisateurs sont arrivés
+                tard
+          \item Module de synchro expérimental (0.0.x)
+          \item État en mémoire : une seule instance sans Redis
+          \item Maestro hors CI ; quelques fichiers trop longs
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+%----------------------------------------------------------------------
+\begin{frame}{Les critères du cours}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Critère & Où nous y répondons \\
+    \midrule
+    Idée, conception, originalité & Bots RL maison sur téléphone et serveur, Classé anti-triche, coach LLM, assistant MCP \\
+    Qualité et volume de travail & 4 modes + replay, amis, assistant ; 17 epics, plus de 100 tickets \\
+    Méthodes de design & 8 maquettes, personas, scénarios \\
+    Interface, interaction, utilisabilité & Un écran de jeu, feedback, prévention des erreurs, thème \\
+    Critères d'évaluation & 354 tests, Maestro, heuristiques de Nielsen, tests utilisateurs + SUS \\
+    Capteurs, context-aware & Accéléromètre (à plat, secousse), caméra, réseau \\
+    Code : qualité, erreurs & MVVM, exceptions typées, CI stricte, autocritique \\
+    Deux langues (l10n) & Français et anglais, 330 clés \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+%----------------------------------------------------------------------
+{\setbeamercolor{background canvas}{bg=night}
+\begin{frame}[plain]
+  \centering
+  {\color{white}\Huge\bfseries Merci !}\\[10pt]
+  {\color{gold}\large Questions ?}\\[18pt]
+  {\color{white}\small
+  \url{https://puissance4.serverpod.space/}\\[2pt]
+  \url{https://github.com/loiclavorelM/puissance4}\\[2pt]
+  \url{https://youtu.be/ldzXRch4qyI}}
+\end{frame}}
+
+\end{document}
