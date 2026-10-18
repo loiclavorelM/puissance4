@@ -15,7 +15,6 @@ le zip de ce dossier.
 Compilateur : pdfLaTeX (celui par défaut d'Overleaf).
 
 Les passages en orange marqués *[À compléter : …]* attendent des données que
-seul l'auteur peut fournir : observations des tests utilisateurs, autres
-sources consultées. Les résultats chiffrés des tests utilisateurs viennent
+seul l'auteur peut fournir : les observations des tests utilisateurs. Les résultats chiffrés des tests utilisateurs viennent
 de `doc/tests-utilisateurs/` (`python3 sus.py` régénère
 `tests-utilisateurs.tex`).
