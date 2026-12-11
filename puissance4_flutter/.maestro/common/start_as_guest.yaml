@@ -9,10 +9,10 @@ appId: com.example.puissance4_flutter.dev
 # Sur un petit écran, le bouton est sous le formulaire de connexion.
 - scrollUntilVisible:
     element:
-      text: "Continuer sans compte|Continue without account"
+      text: "Continuer sans compte|Continue without an account"
     direction: DOWN
     timeout: 30000
-- tapOn: "Continuer sans compte|Continue without account"
+- tapOn: "Continuer sans compte|Continue without an account"
 - extendedWaitUntil:
     visible: "CHOISIS TON MODE|CHOOSE YOUR MODE"
     timeout: 30000
