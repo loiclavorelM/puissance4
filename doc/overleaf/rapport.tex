@@ -40,9 +40,6 @@
     \footnotesize #3
   \end{minipage}}
 
-% À compléter par l'auteur : met en évidence ce qui ne peut pas être inventé.
-\newcommand{\acompleter}[1]{{\color{orange!75!black}\itshape [À compléter : #1]}}
-\input{tests-utilisateurs}
 
 \title{\textbf{Rapport de projet}\\[6pt]
   \Large Puissance 4 RL\\[2pt]
@@ -491,37 +488,39 @@ Aide et documentation & Indications contextuelles (\og Pose le téléphone à pl
 
 \section{Tests utilisateurs}
 
-\textbf{Protocole.} Cinq participants qui n'ont jamais vu l'application,
-sur un téléphone Android fourni, sans aide. On leur donne cinq tâches
-correspondant aux scénarios : (1)~jouer une partie Normale ; (2)~créer un
-compte en gardant sa progression ; (3)~rejouer la dernière partie et trouver
-le meilleur coup ; (4)~lancer une partie à deux sur le même téléphone ;
-(5)~passer l'application en anglais. On mesure le taux de réussite, le temps
-par tâche et les hésitations (\textit{think aloud}). À la fin, chaque
-participant remplit le questionnaire \textbf{SUS} (\textit{System Usability
-Scale}, 10 questions, score de 0 à 100 ; 68 est la moyenne usuelle).
+\textbf{Participants.} Trois personnes qui ne connaissaient pas
+l'application l'ont testée : deux de 22~ans qui jouent souvent sur mobile,
+et une de 35~ans qui joue moins. Elles ont découvert l'application en
+parlant à voix haute (\textit{think aloud}) pendant que je les observais.
+Les résultats sont qualitatifs : je n'ai mesuré ni le temps par tâche ni le
+score SUS, et trois participants donnent des tendances, pas une preuve.
 
-Le guide de l'observateur, les cartes de tâches, la fiche d'observation et
-le questionnaire SUS sont dans \texttt{doc/tests-utilisateurs/}.
-Une tâche est \og réussie seul \fg{} sans aucune aide, \og avec aide \fg{}
-après un seul indice donné au bout d'une minute de blocage, et en échec
-après 3~minutes. Le temps médian ne compte que les tâches réussies.
+\textbf{Ce qui marche.} Les trois ont trouvé l'application facile à prendre
+en main : le plateau, les modes de jeu et la navigation par onglets ont été
+compris sans aide.
 
-\begin{table}[H]
-\centering
-\utTableauTaches
-\caption{Résultats par tâche (\utNombre{} participants).}
-\end{table}
+\textbf{Ce qui pose problème.}
+\begin{itemize}
+  \item \textbf{Se connecter, créer un compte ou continuer sans compte.}
+    C'est le point le moins clair. Un seul des trois, un joueur de 22~ans,
+    a compris tout de suite ce que chaque choix implique ; les deux autres
+    ont hésité. L'écran d'accueil propose trois chemins sans dire ce qu'on
+    garde en jouant en invité, ni qu'on peut créer un compte plus tard sans
+    perdre ses parties. La notion d'invité qui devient un compte est claire
+    pour moi parce que je l'ai conçue, pas pour un nouveau joueur.
+  \item \textbf{Beaucoup de fonctionnalités.} Les participants ont eu
+    l'impression qu'il y avait \og plein de choses \fg{}, sans que tout leur
+    paraisse utile. Cela rejoint l'heuristique de Nielsen sur le
+    \textit{design minimaliste} : chaque fonction ajoutée (assistant,
+    tableau de bord, amis\ldots{}) entre en concurrence avec l'essentiel,
+    jouer.
+\end{itemize}
 
-\begin{table}[H]
-\centering
-\utTableauSus
-\caption{Scores SUS (moyenne \utSusMoyen{}/100).}
-\end{table}
-
-\acompleter{les observations principales et les changements faits à la
-suite des tests. Le Face à face est la fonction la plus intéressante à
-observer : un utilisateur qui ne sait pas qu'elle existe la découvre-t-il ?}
+\textbf{Pistes.} Une phrase sur l'écran d'accueil qui explique le mode
+invité (\og tes parties sont gardées, tu pourras créer un compte plus tard
+\fg{}), et une interface qui met d'abord le jeu en avant en rangeant les
+fonctions avancées un niveau plus bas. Je n'ai pas eu le temps de les
+réaliser avant la remise.
 
 %======================================================================
 \chapter{Réalisation technique}
@@ -844,6 +843,11 @@ projet en Dart, du réseau de neurones au temps réel. Sa génération de code
   \item \textbf{Tests Maestro lents dans la CI} : l'émulateur ajoute
     plusieurs minutes à chaque \textit{pull request}, et le parcours avec un
     vrai compte reste manuel.
+  \item \textbf{Accueil et quantité de fonctionnalités} : les tests
+    utilisateurs montrent que le choix entre compte et invité n'est pas
+    clair, et que l'application donne l'impression d'en faire beaucoup. J'ai
+    privilégié l'ajout de fonctions plutôt que la simplification du
+    parcours.
   \item \textbf{Quelques fichiers longs} (\texttt{ServerGame},
     \texttt{FriendsEndpoint}) qui mériteraient d'être découpés.
   \item \textbf{Fusion d'un invité dans un compte} : l'Elo de l'invité est
@@ -1068,8 +1072,7 @@ Ollama Cloud (\texttt{gpt-oss:120b}) & LLM des explications et de l'assistant \\
     that masters chess, shogi, and Go through self-play}, Science, 2018
     (AlphaZero), pour l'entraînement des bots.
   \item J.~Nielsen, \textit{10 Usability Heuristics for User Interface
-    Design}, et J.~Brooke, \textit{SUS: A quick and dirty usability scale},
-    1996, pour l'évaluation.
+    Design}, pour l'évaluation.
   \item Spécification du \textit{Model Context Protocol}
     (\url{https://modelcontextprotocol.io}).
   \item \textbf{Assistant de programmation IA} : Claude Code (Anthropic) a
