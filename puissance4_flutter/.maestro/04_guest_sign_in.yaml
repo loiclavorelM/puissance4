@@ -1,0 +1,32 @@
+# T0.2.3 : un invité qui a joué se connecte à son compte email existant.
+# Ses parties rejoignent le compte, l'app se recharge pour lui.
+# Il faut un compte sur le serveur de dev :
+#   maestro test --include-tags account \
+#     -e EMAIL=moi@example.com -e PASSWORD=... .maestro/04_guest_sign_in.yaml
+appId: com.example.puissance4_flutter.dev
+name: Invité — se connecter à un compte existant
+tags:
+  - account
+---
+- runFlow: 02_normal_game.yaml
+- tapOn: "(?s)(Jouer|Play).*"
+- tapOn: "Réglages|Settings"
+- tapOn: "(?s)(Se connecter à mon compte|Sign in to my account).*"
+- tapOn: ".*(ADRESSE E-MAIL|EMAIL ADDRESS).*"
+- inputText: ${EMAIL}
+- tapOn: ".*(MOT DE PASSE|PASSWORD).*"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: "Se connecter|Sign in"
+- extendedWaitUntil:
+    visible: "Connecté : tes parties d'invité ont rejoint ton compte.|Signed in: your guest games joined your account."
+    timeout: 20000
+# De retour sur Jouer, pour le compte : la partie de l'invité est dans son
+# historique.
+- extendedWaitUntil:
+    visible: "CHOISIS TON MODE|CHOOSE YOUR MODE"
+    timeout: 20000
+- tapOn: "(?s)(Historique|History).*"
+- extendedWaitUntil:
+    visible: "(Défaite|Loss) · .*"
+    timeout: 20000

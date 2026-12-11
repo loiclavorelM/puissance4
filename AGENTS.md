@@ -59,6 +59,8 @@ Only when the server cannot be started at all, fall back to the CLI in the serve
 
 Tests need no Docker. `config/test.yaml` sets `database.dataPath`, so Serverpod starts and manages the test database (an embedded PostgreSQL) itself, and the project's `docker-compose.yaml` is not used for it. Just run `dart test` in the server package.
 
+UI/UX end-to-end tests are Maestro flows in `puissance4_flutter/.maestro/` (see its README): text selectors are `FR|EN` regexes, and widgets without stable text carry a `Semantics(identifier: …)` (`board-column-N`, `bot-level-N`) read as Maestro `id`s.
+
 Checklist after doing changes, in this order:
 
 - `dart analyze` (CLI)

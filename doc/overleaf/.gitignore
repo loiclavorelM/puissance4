@@ -1,0 +1,8 @@
+rapport.pdf
+presentation.pdf
+*.aux
+*.log
+*.toc
+*.out
+*.nav
+*.snm

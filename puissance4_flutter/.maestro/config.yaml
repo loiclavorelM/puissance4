@@ -1,0 +1,12 @@
+# Tests d'UI/UX de bout en bout avec Maestro (https://maestro.dev), sur
+# l'app Android `dev` (serveur local lancé par `serverpod start`).
+# Lancer depuis puissance4_flutter/ : `maestro test .maestro`
+# (voir `.maestro/README.md`).
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: true
+# Le flow « invité → compte existant » a besoin d'un compte email : il ne
+# tourne qu'avec `--include-tags account`.
+excludeTags:
+  - account
