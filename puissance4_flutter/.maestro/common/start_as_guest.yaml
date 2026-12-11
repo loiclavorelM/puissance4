@@ -6,8 +6,11 @@ appId: com.example.puissance4_flutter.dev
 ---
 - launchApp:
     clearState: true
-- extendedWaitUntil:
-    visible: "Continuer sans compte|Continue without account"
+# Sur un petit écran, le bouton est sous le formulaire de connexion.
+- scrollUntilVisible:
+    element:
+      text: "Continuer sans compte|Continue without account"
+    direction: DOWN
     timeout: 30000
 - tapOn: "Continuer sans compte|Continue without account"
 - extendedWaitUntil:

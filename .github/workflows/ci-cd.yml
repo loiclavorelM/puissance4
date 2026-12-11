@@ -204,6 +204,9 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
+          # Taille d'un vrai téléphone : l'écran par défaut (320×640) cache
+          # le bas de l'écran de connexion.
+          profile: pixel_6
           disable-animations: true
           working-directory: puissance4_flutter
           script: |
