@@ -172,8 +172,10 @@ jobs:
       - name: Start dev server
         working-directory: puissance4_server
         run: |
-          nohup dart bin/main.dart --apply-migrations > "$RUNNER_TEMP/server.log" 2>&1 &
-          for i in $(seq 1 60); do
+          # `dart run`, pas `dart bin/main.dart` : seul `dart run` compile
+          # les bibliothèques natives (Argon2, pour l'inscription des invités).
+          nohup dart run bin/main.dart --apply-migrations > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 120); do
             if curl -s -o /dev/null http://localhost:8080/; then exit 0; fi
             sleep 2
           done
