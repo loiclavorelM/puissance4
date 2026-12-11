@@ -172,8 +172,10 @@ jobs:
       - name: Start dev server
         working-directory: puissance4_server
         run: |
-          nohup dart bin/main.dart --apply-migrations > "$RUNNER_TEMP/server.log" 2>&1 &
-          for i in $(seq 1 60); do
+          # `dart run`, pas `dart bin/main.dart` : seul `dart run` compile
+          # les bibliothèques natives (Argon2, pour l'inscription des invités).
+          nohup dart run bin/main.dart --apply-migrations > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 120); do
             if curl -s -o /dev/null http://localhost:8080/; then exit 0; fi
             sleep 2
           done
@@ -204,6 +206,9 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
+          # Taille d'un vrai téléphone : l'écran par défaut (320×640) cache
+          # le bas de l'écran de connexion.
+          profile: pixel_6
           disable-animations: true
           working-directory: puissance4_flutter
           script: |
