@@ -1,0 +1,18 @@
+# Premier lancement en invité (US0.1) : on joue sans compte, les cinq
+# onglets sont là, et Amis explique pourquoi il faut un compte.
+appId: com.example.puissance4_flutter.dev
+name: Invité — accueil et onglets
+tags:
+  - smoke
+---
+- runFlow: common/start_as_guest.yaml
+- assertVisible: "(?s)Normal.*"
+- assertVisible: "(?s)(Jouer|Play).*"
+- assertVisible: "(?s)(Classement|Leaderboard).*"
+- assertVisible: "(?s)(Historique|History).*"
+- assertVisible: "(?s)Stats.*"
+- assertVisible: "(?s)(Amis|Friends).*"
+- tapOn: "(?s)(Amis|Friends).*"
+- assertVisible: "Crée un compte pour ajouter des amis.*|Create an account to add friends.*"
+- tapOn: "(?s)(Jouer|Play).*"
+- assertVisible: "CHOISIS TON MODE|CHOOSE YOUR MODE"

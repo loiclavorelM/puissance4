@@ -278,10 +278,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ton Elo, tes parties et ton historique restent sur ce compte. Tu pourras ensuite te connecter par email sur n\'importe quel appareil.';
 
   @override
-  String get createAccountSignInBlocked =>
-      'Pour te connecter à un compte existant, déconnecte-toi d\'abord depuis les réglages — ta progression d\'invité ne sera pas conservée.';
-
-  @override
   String get createGameFailedRetry =>
       'Impossible de créer la partie. Réessaie.';
 
@@ -555,6 +551,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guestAccount => 'Compte invité';
+
+  @override
+  String get guestSignIn => 'Se connecter à mon compte';
+
+  @override
+  String get guestSignInHint =>
+      'Tu as déjà un compte ? Tes parties d\'invité y seront ajoutées.';
+
+  @override
+  String get guestSignInIntro =>
+      'Tes parties d\'invité rejoignent ton compte. Ton compte garde son pseudo, son Elo et ses amis.';
+
+  @override
+  String get guestSignedIn =>
+      'Connecté : tes parties d\'invité ont rejoint ton compte.';
 
   @override
   String get guestAccountHint =>

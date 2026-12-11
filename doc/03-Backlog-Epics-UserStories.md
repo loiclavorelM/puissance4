@@ -52,7 +52,7 @@ confirmation (progression perdue).
 Tickets :
 - [x] T0.2.1 — Association du userId invité au compte authentifié dans le(s) modèle(s) `sync` (stratégie de ré-attribution des enregistrements locaux) — `owner:B` `area:backend` *(le compte email reprend l'`authUserId` de l'invité : rien à ré-attribuer)*
 - [ ] ~~T0.2.2 — Déclenchement/contrôle de la synchronisation `serverpod_offline_sync` juste après le premier login réussi~~ — **sans objet** (même `authUserId` : la session de synchro continue) — `owner:A`
-- [ ] T0.2.3 — Gestion du cas où le compte a déjà un `User` côté serveur (l'index unique sur `authUserId` empêche un second lien direct) : **fusion de l'historique des deux comptes** (parties/stats du `User` invité rattachées au `User` déjà existant du compte, puis suppression du `User` invité devenu orphelin) — `owner:B` `area:backend` *(non fait : se connecter à un compte existant reste refusé tant qu'on est invité, et `mergeGameUsers` refuse de fusionner deux joueurs qui ont des parties)*
+- [x] T0.2.3 — Gestion du cas où le compte a déjà un `User` côté serveur (l'index unique sur `authUserId` empêche un second lien direct) : **fusion de l'historique des deux comptes** (parties/stats du `User` invité rattachées au `User` déjà existant du compte, puis suppression du `User` invité devenu orphelin) — `owner:B` `area:backend` *(« Se connecter à mon compte » dans les Réglages de l'invité → `EmailIdpEndpoint.login` → `signGuestInToEmail` : le compte email est gardé (pseudo, Elo, amis), les parties Classé/Multi de l'invité (`Player`, `EloHistory`), ses conversations et son tableau de bord s'il n'en a pas lui rejoignent ; les parties Normal déjà synchronisées sont recopiées dans l'espace de synchro du compte ; l'app recharge tout pour le nouvel `authUserId`)*
 
 ### US0.3 — En tant que joueur déjà connecté qui perd sa connexion en cours d'utilisation, je veux que le résultat de ma partie (Normale ou Classée) ne soit pas perdu, afin que mes stats/Elo restent cohérents une fois reconnecté.
 
@@ -362,6 +362,7 @@ Tickets :
 - [x] T12.1.1 — Workflow GitHub Actions (analyze + test) — `owner:A`
 - [x] T12.1.2 — Build APK automatique (artifact sur chaque PR/merge sur main) — `owner:A` *(sur chaque mise en production, artefact + release GitHub)*
 - [x] T12.1.3 — (optionnel) Distribution Firebase App Distribution — `owner:A` *(remplacé par les releases GitHub : l'APK s'installe depuis le téléphone)*
+- [x] T12.1.4 — Tests d'UI/UX de bout en bout avec Maestro (`puissance4_flutter/.maestro/` : invité, partie Normal, langue et thème, invité → compte existant) — `owner:A` *(les 4 flows passent sur un téléphone Android ; les flows 01 à 03 tournent dans la CI, job `e2e` sur émulateur avec un serveur de dev ; le 04 reste manuel, il lui faut un compte. Ils ont révélé une feuille de choix qui ne se fermait pas sur le choix actuel, corrigée)*
 
 ---
 
@@ -374,9 +375,9 @@ Critères d'acceptation :
 - Courte vidéo de démo montrant le flux complet (login → partie → Elo mis à jour → multijoueur).
 
 Tickets :
-- [x] T13.1.1 — README principal (pitch EN, stack, instructions de lancement) *(reste : captures d'écran et lien vidéo)* — `owner:A`
-- [ ] T13.1.2 — Vidéo de démo (flux complet) — `owner:A`/`owner:B`
-- [ ] T13.1.3 — Soumission sur builderbase.com — `owner:A`
+- [x] T13.1.1 — README principal (pitch EN, stack, instructions de lancement, lien vidéo) — `owner:A`
+- [x] T13.1.2 — Vidéo de démo (flux complet) — `owner:A`/`owner:B` *(https://youtu.be/ldzXRch4qyI, sources dans `doc/video/`)*
+- [x] T13.1.3 — Soumission sur builderbase.com — `owner:A`
 
 ---
 

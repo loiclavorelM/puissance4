@@ -1,0 +1,40 @@
+# Partie Normal contre le bot le plus faible (E4, E5), puis abandon : la
+# défaite apparaît dans l'Historique (E9).
+appId: com.example.puissance4_flutter.dev
+name: Normal — jouer, abandonner, retrouver la partie
+tags:
+  - smoke
+  - game
+---
+- runFlow: common/start_as_guest.yaml
+- tapOn: "(?s)Normal.*"
+- assertVisible: "CHOISIS TON ADVERSAIRE|CHOOSE YOUR OPPONENT"
+# Ids posés par `Semantics(identifier:)` : stables dans toutes les langues.
+- tapOn:
+    id: "bot-level-0"
+- tapOn: "Démarrer|Start"
+- extendedWaitUntil:
+    visible: "À toi de jouer|Your turn"
+    timeout: 20000
+- tapOn:
+    id: "board-column-3"
+# Le bot répond, puis c'est de nouveau à nous.
+- extendedWaitUntil:
+    visible: "À toi de jouer|Your turn"
+    timeout: 20000
+- tapOn:
+    id: "board-column-2"
+- extendedWaitUntil:
+    visible: "À toi de jouer|Your turn"
+    timeout: 20000
+- tapOn: "Abandonner|Forfeit"
+- assertVisible: "(?s)(Abandonner la partie \\?|Forfeit the game\\?).*"
+- tapOn: "Abandonner|Forfeit"
+- extendedWaitUntil:
+    visible: "(Défaite|You lose).*"
+    timeout: 10000
+- back
+- tapOn: "(?s)(Historique|History).*"
+- extendedWaitUntil:
+    visible: "(Défaite|Loss) · .*"
+    timeout: 10000

@@ -211,6 +211,25 @@ class EndpointEmailIdp extends _iaic.EndpointEmailIdpBase {
   @override
   String get name => 'emailIdp';
 
+  /// Logs in like the module's — except for a guest signed in anonymously:
+  /// the guest's games then move into the email account, which becomes the
+  /// signed-in user (T0.2.3, server side in `guest_upgrade.dart`).
+  ///
+  /// Throws the module's [EmailAccountLoginException] /
+  /// [AuthUserBlockedException] on bad credentials, before anything moves.
+  @override
+  _ida.Future<_iacc.AuthSuccess> login({
+    required String email,
+    required String password,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'emailIdp',
+    'login',
+    {
+      'email': email,
+      'password': password,
+    },
+  );
+
   /// Completes a new account registration, like the module's — except for a
   /// guest signed in anonymously: the email account is then attached to the
   /// guest's own auth user, so the player keeps their Elo, games and history
@@ -227,28 +246,6 @@ class EndpointEmailIdp extends _iaic.EndpointEmailIdpBase {
     'finishRegistration',
     {
       'registrationToken': registrationToken,
-      'password': password,
-    },
-  );
-
-  /// Logs in the user and returns a new session.
-  ///
-  /// Throws an [EmailAccountLoginException] in case of errors, with reason:
-  /// - [EmailAccountLoginExceptionReason.invalidCredentials] if the email or
-  ///   password is incorrect.
-  /// - [EmailAccountLoginExceptionReason.tooManyAttempts] if there have been
-  ///   too many failed login attempts.
-  ///
-  /// Throws an [AuthUserBlockedException] if the auth user is blocked.
-  @override
-  _ida.Future<_iacc.AuthSuccess> login({
-    required String email,
-    required String password,
-  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
-    'emailIdp',
-    'login',
-    {
-      'email': email,
       'password': password,
     },
   );
