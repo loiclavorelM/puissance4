@@ -572,12 +572,6 @@ abstract class AppLocalizations {
   /// **'Ton Elo, tes parties et ton historique restent sur ce compte. Tu pourras ensuite te connecter par email sur n\'importe quel appareil.'**
   String get createAccountIntro;
 
-  /// No description provided for @createAccountSignInBlocked.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pour te connecter à un compte existant, déconnecte-toi d\'abord depuis les réglages — ta progression d\'invité ne sera pas conservée.'**
-  String get createAccountSignInBlocked;
-
   /// No description provided for @createGameFailedRetry.
   ///
   /// In fr, this message translates to:
@@ -1069,6 +1063,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Compte invité'**
   String get guestAccount;
+
+  /// No description provided for @guestSignIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter à mon compte'**
+  String get guestSignIn;
+
+  /// No description provided for @guestSignInHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu as déjà un compte ? Tes parties d\'invité y seront ajoutées.'**
+  String get guestSignInHint;
+
+  /// No description provided for @guestSignInIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tes parties d\'invité rejoignent ton compte. Ton compte garde son pseudo, son Elo et ses amis.'**
+  String get guestSignInIntro;
+
+  /// No description provided for @guestSignedIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connecté : tes parties d\'invité ont rejoint ton compte.'**
+  String get guestSignedIn;
 
   /// No description provided for @guestAccountHint.
   ///

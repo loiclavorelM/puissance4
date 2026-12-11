@@ -132,55 +132,60 @@ class _BotCard extends StatelessWidget {
           width: isSelected ? 2 : 1,
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: context.colors.primary.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14),
+      // Id stable pour les tests d'UI (Maestro, `.maestro/`) : le nom
+      // affiché est traduit. 0 = le plus faible.
+      child: Semantics(
+        identifier: 'bot-level-${bot.index}',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: context.colors.primary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(Icons.smart_toy, color: context.colors.primary),
                 ),
-                child: Icon(Icons.smart_toy, color: context.colors.primary),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      localizedBotName(context.l10n, bot.name),
-                      style: TextStyle(
-                        color: context.colors.text,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        localizedBotName(context.l10n, bot.name),
+                        style: TextStyle(
+                          color: context.colors.text,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
                       ),
-                    ),
-                    Text(
-                      context.l10n.eloLabel(bot.elo),
-                      style: TextStyle(
-                        color: context.colors.yellow,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
+                      Text(
+                        context.l10n.eloLabel(bot.elo),
+                        style: TextStyle(
+                          color: context.colors.yellow,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      localizedBotDescription(context.l10n, bot),
-                      style: TextStyle(
-                        color: context.colors.textMuted,
-                        fontSize: 13,
+                      const SizedBox(height: 2),
+                      Text(
+                        localizedBotDescription(context.l10n, bot),
+                        style: TextStyle(
+                          color: context.colors.textMuted,
+                          fontSize: 13,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

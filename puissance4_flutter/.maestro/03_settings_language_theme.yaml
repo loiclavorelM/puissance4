@@ -1,0 +1,25 @@
+# Réglages (E11) : changer de langue traduit toute l'interface, le thème
+# sombre s'applique, puis retour au français. L'invité voit ses deux
+# options de compte (US0.2, T0.2.3).
+appId: com.example.puissance4_flutter.dev
+name: Réglages — langue, thème et options de l'invité
+tags:
+  - smoke
+  - l10n
+---
+- runFlow: common/start_as_guest.yaml
+- tapOn: "Réglages|Settings"
+- assertVisible: "(?s)(Créer un compte|Create an account).*"
+- assertVisible: "(?s)(Se connecter à mon compte|Sign in to my account).*"
+- tapOn: "(?s)(Langue|Language).*"
+- tapOn: "English"
+- assertVisible: "(?s)Language.*"
+- assertVisible: "(?s)Theme.*"
+- assertVisible: "(?s)Sign in to my account.*"
+- tapOn: "(?s)Theme.*"
+- tapOn: "(?s).*Dark"
+- assertVisible: "(?s).*Dark"
+- tapOn: "(?s)Language.*"
+- tapOn: "Français"
+- assertVisible: "(?s)Langue.*"
+- assertVisible: "(?s).*Sombre"

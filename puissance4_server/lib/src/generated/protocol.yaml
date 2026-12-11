@@ -12,8 +12,8 @@ data:
 anonymousIdp:
   - login:
 emailIdp:
-  - finishRegistration:
   - login:
+  - finishRegistration:
   - startRegistration:
   - verifyRegistrationCode:
   - startPasswordReset:

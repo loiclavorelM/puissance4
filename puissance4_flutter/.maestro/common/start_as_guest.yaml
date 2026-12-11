@@ -1,0 +1,20 @@
+# Sous-flow : app neuve, « Continuer sans compte », écran Jouer.
+# Les textes sont des regex FR|EN : les flows marchent quelle que soit la
+# langue de l'appareil. Flutter fusionne souvent un titre et son sous-titre
+# en un seul nœud (« Langue\nFrançais ») : `(?s)Titre.*` les accepte.
+appId: com.example.puissance4_flutter.dev
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Continuer sans compte|Continue without account"
+    timeout: 30000
+- tapOn: "Continuer sans compte|Continue without account"
+- extendedWaitUntil:
+    visible: "CHOISIS TON MODE|CHOOSE YOUR MODE"
+    timeout: 30000
+# Les flows ont besoin du serveur de dev (invité anonyme, mode Normal) :
+# « Hors ligne » veut dire que l'app ne le joint pas (voir README).
+- extendedWaitUntil:
+    notVisible: "Hors ligne|Offline"
+    timeout: 15000

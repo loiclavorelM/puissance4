@@ -256,6 +256,30 @@ class _AccountCard extends ConsumerWidget {
               MaterialPageRoute(builder: (_) => const CreateAccountScreen()),
             ),
           ),
+          Divider(height: 1, color: context.colors.fieldFill),
+          ListTile(
+            leading: Icon(Icons.login, color: context.colors.primary),
+            title: Text(
+              context.l10n.guestSignIn,
+              style: _rowTitleStyle(context),
+            ),
+            subtitle: Text(
+              context.l10n.guestSignInHint,
+              style: TextStyle(
+                color: context.colors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            trailing: Icon(
+              Icons.chevron_right,
+              color: context.colors.textFaint,
+            ),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const CreateAccountScreen(signIn: true),
+              ),
+            ),
+          ),
         ],
       ],
     );
@@ -286,6 +310,9 @@ class _PreferencesCard extends ConsumerWidget {
               for (final value in values)
                 RadioListTile<T>(
                   value: value,
+                  // Retoucher le choix actuel ferme aussi la feuille (avec
+                  // `null` : rien ne change), sinon elle reste ouverte.
+                  toggleable: true,
                   activeColor: context.colors.primary,
                   title: Text(
                     label(value),
