@@ -6,6 +6,13 @@ appId: com.example.puissance4_flutter.dev
 ---
 - launchApp:
     clearState: true
+# Un émulateur lent (CI) peut afficher « … isn't responding » par-dessus
+# l'app : on attend au lieu de fermer.
+- runFlow:
+    when:
+      visible: ".*(isn't responding|ne répond pas).*"
+    commands:
+      - tapOn: "Wait|Attendre"
 # Sur un petit écran, le bouton est sous le formulaire de connexion.
 - scrollUntilVisible:
     element:
