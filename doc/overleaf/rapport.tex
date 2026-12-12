@@ -13,7 +13,7 @@
 \usepackage[table]{xcolor}
 \usepackage{listings}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,babel}
 \usepackage{float}
 \usepackage{caption}
 \usepackage{pdfpages}
@@ -46,9 +46,10 @@
   \large Application mobile Flutter, bots entraînés par renforcement,\\
   backend Serverpod}
 \author{Loïc Lavorel}
-\date{Semestre de printemps 2026 --- Advanced Mobile Applications (HES-SO)\\[4pt]
+\date{Semestre d'automne 2026 --- Advanced Mobile Applications (HES-SO)\\[4pt]
   \small Dépôt : \url{https://github.com/loiclavorelM/puissance4}\\
-  Application web : \url{https://puissance4.serverpod.space/}\\
+  Application web (pendant le hackathon, plus en ligne) :
+  \url{https://puissance4.serverpod.space/}\\
   Vidéo de démonstration : \url{https://youtu.be/ldzXRch4qyI}}
 
 \begin{document}
@@ -88,8 +89,8 @@ Côté technique, l'application est écrite en Flutter et le backend
 entièrement en Serverpod (Dart, PostgreSQL). Elle est disponible en français
 et en anglais, en thème clair ou sombre. Sa qualité repose sur 354 tests
 automatisés et sur 4 parcours d'interface Maestro, dont 3 tournent dans la
-CI. Elle est déployée sur Serverpod Cloud et a été soumise au Serverpod
-Hackathon 2026.
+CI. Elle a été soumise au Serverpod Hackathon 2026, pour lequel elle était
+déployée sur Serverpod Cloud ; cet hébergement n'existe plus aujourd'hui.
 \end{abstract}
 
 \tableofcontents
@@ -401,7 +402,7 @@ Paquet & Ce qui est testé & Tests \\
 \multicolumn{2}{@{}l}{\textbf{Total}} & \textbf{354} \\
 \bottomrule
 \end{tabular}
-\caption{Tests automatisés, tous verts au 18 octobre 2026.}
+\caption{Tests automatisés, tous verts dans la CI au 11 décembre 2026.}
 \label{tab:tests}
 \end{table}
 
@@ -458,7 +459,12 @@ sur chaque \textit{pull request} et avant chaque mise en production (job
 \texttt{e2e}) : le job démarre PostgreSQL et le serveur de développement,
 construit l'APK \texttt{dev}, lance un émulateur Android et y joue les
 parcours. Le build de production attend que ce job soit vert. Le flow~04
-reste manuel, car il a besoin d'un compte email existant.
+reste manuel, car il a besoin d'un compte email existant. Les flows ne
+passent dans la CI que depuis le 11 décembre : il a fallu un émulateur à la
+taille d'un vrai téléphone (l'écran par défaut cachait le bouton invité),
+démarrer le serveur avec \texttt{dart run} pour que la bibliothèque native
+Argon2 soit chargée, et fermer le dialogue \og ne répond pas \fg{} d'un
+émulateur lent.
 
 \section{Évaluation heuristique}
 
@@ -779,7 +785,11 @@ Une \textit{pull request} vers \texttt{develop} ou \texttt{production} lance
 le formatage, l'analyse statique stricte, la vérification du code généré et
 des migrations, et tous les tests. Une fusion dans \texttt{production}
 construit l'application web et un APK signé, déploie le serveur sur
-Serverpod Cloud et publie l'APK comme \textit{release} GitHub.
+Serverpod Cloud et publie l'APK comme \textit{release} GitHub. Ce
+déploiement a fonctionné jusqu'au hackathon (dernière \textit{release} :
+\texttt{build-24}, 13 octobre). L'hébergement Serverpod Cloud n'existe plus
+depuis : l'étape de déploiement échoue désormais, alors que l'analyse, les
+tests, les parcours Maestro et le build passent toujours.
 
 %======================================================================
 \chapter{Problèmes rencontrés et solutions}
@@ -893,13 +903,22 @@ projet en Dart, du réseau de neurones au temps réel. Sa génération de code
 
 \section{Installation}
 
+Le serveur hébergé sur Serverpod Cloud, utilisé pendant le hackathon,
+n'existe plus.
 \begin{itemize}
-  \item \textbf{Android} : télécharger l'APK de la dernière
-    \textit{release} (\url{https://github.com/loiclavorelM/puissance4/releases/latest})
-    et l'installer (autoriser l'installation depuis cette source).
-  \item \textbf{Navigateur} : ouvrir \url{https://puissance4.serverpod.space/}.
-    Sur le web, le Face à face est toujours proposé et les bots jouent sur
-    le serveur.
+  \item \textbf{En local (recommandé)} : cloner le dépôt et suivre la
+    section \og Run it locally \fg{} du README (\texttt{docker compose up -d}
+    pour PostgreSQL, puis \texttt{serverpod start}, qui lance le serveur et
+    l'application). Toutes les fonctions sont alors disponibles.
+  \item \textbf{Android} : l'APK de la dernière \textit{release}
+    (\url{https://github.com/loiclavorelM/puissance4/releases/latest},
+    \texttt{build-24}) s'installe toujours (autoriser l'installation depuis
+    cette source), mais il visait le serveur hébergé : sans lui, seuls le
+    Normal et le Face à face fonctionnent, en invité local. Cet APK date du
+    13 octobre et ne contient pas encore \og Se connecter à mon compte \fg{}.
+  \item \textbf{Navigateur} : en local, l'application web se lance aussi
+    avec Flutter. Sur le web, le Face à face est toujours proposé et les
+    bots jouent sur le serveur.
 \end{itemize}
 
 \section{Premiers pas}
@@ -1015,6 +1034,7 @@ Période & Réalisé \\
 12--13 oct. & Tous les bots sur les réseaux RL ; README et vidéo du hackathon ; export PDF/CSV, tableaux croisés ; bots du web joués par le serveur. \\
 14 oct. & Soumission au Serverpod Hackathon. \\
 18 oct. & Invité qui se connecte à un compte existant (T0.2.3) ; tests Maestro. \\
+11 déc. & Tests utilisateurs (3 participants, questionnaire SUS) ; parcours Maestro réparés dans la CI. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1035,6 +1055,10 @@ Période & Réalisé \\
 \label{app:bugs}
 
 \begin{itemize}
+  \item L'hébergement Serverpod Cloud n'existe plus : l'application web
+    n'est plus en ligne, le déploiement de la CI échoue, et l'APK publié
+    (\texttt{build-24}, 13 octobre) ne joue plus qu'hors-ligne. Pour tout
+    tester, lancer le serveur en local.
   \item Sur l'écran de connexion, le champ mot de passe reste libellé
     \og Password \fg{} en français : le formulaire du module
     \texttt{serverpod\_auth\_idp\_flutter} n'utilise pas la traduction
